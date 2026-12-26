@@ -1,3 +1,19 @@
+from app.services.kettlebell import (
+    KETTLEBELL_WORKOUT_KIND,
+    LB_TO_KG,
+    ComputedWorkoutTotals,
+    PerformedExerciseInput,
+    PerformedSetInput,
+    PreviousWorkoutSummary,
+    VolumeTrendSummary,
+    WeightUnit,
+    build_kettlebell_payload,
+    compute_volume_trends,
+    compute_workout_totals,
+    extract_previous_workout,
+    from_kg,
+    to_kg,
+)
 from app.services.streak import (
     DailyTotals,
     HabitScheduleLike,
@@ -10,12 +26,26 @@ from app.services.streak import (
 )
 
 __all__ = [
+    "KETTLEBELL_WORKOUT_KIND",
+    "LB_TO_KG",
+    "ComputedWorkoutTotals",
     "DailyTotals",
     "HabitScheduleLike",
+    "PerformedExerciseInput",
+    "PerformedSetInput",
+    "PreviousWorkoutSummary",
     "SessionLogLike",
     "StreakSummary",
+    "VolumeTrendSummary",
+    "WeightUnit",
+    "build_kettlebell_payload",
     "compute_daily_totals",
     "compute_streak",
+    "compute_volume_trends",
+    "compute_workout_totals",
+    "extract_previous_workout",
+    "from_kg",
     "is_date_qualified",
     "is_habit_scheduled_on",
+    "to_kg",
 ]
