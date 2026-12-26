@@ -4,6 +4,138 @@
  */
 
 export interface paths {
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Dashboard
+         * @description Return the server-computed Plan/Trigger Today Dashboard payload.
+         */
+        get: operations["get_dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Habits
+         * @description List Habits for the active actor with server-computed Streak summaries.
+         */
+        get: operations["list_habits_api_v1_habits_get"];
+        put?: never;
+        /**
+         * Create Habit
+         * @description Create a new Habit scoped to the active RequestContext actor.
+         */
+        post: operations["create_habit_api_v1_habits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/{habit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Habit
+         * @description Retrieve a single Habit by ID for the active actor.
+         */
+        get: operations["get_habit_api_v1_habits__habit_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Habit
+         * @description Partially update a Habit's configuration without modifying historical logs.
+         */
+        patch: operations["update_habit_api_v1_habits__habit_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/habits/{habit_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Habit
+         * @description Archive a Habit while preserving its immutable Session/Log history.
+         */
+        post: operations["archive_habit_api_v1_habits__habit_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/{habit_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Habit
+         * @description Restore an archived Habit back to active status.
+         */
+        post: operations["restore_habit_api_v1_habits__habit_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habits/{habit_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Habit Sessions
+         * @description List immutable Session/Log entries for a specific Habit in reverse-chronological order.
+         */
+        get: operations["list_habit_sessions_api_v1_habits__habit_id__sessions_get"];
+        put?: never;
+        /**
+         * Create Habit Session
+         * @description Append an immutable Session/Log entry for an active Habit.
+         */
+        post: operations["create_habit_session_api_v1_habits__habit_id__sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -24,10 +156,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sessions
+         * @description List immutable Session/Log history across all Habits for the active actor.
+         */
+        get: operations["list_sessions_api_v1_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * DashboardHabitItem
+         * @description Server-computed Plan/Trigger row for an active Habit on as_of_date.
+         */
+        DashboardHabitItem: {
+            /** Completed Today */
+            completed_today: boolean;
+            habit: components["schemas"]["HabitResponse"];
+            /** Is Scheduled Today */
+            is_scheduled_today: boolean;
+            latest_session: components["schemas"]["SessionLogResponse"] | null;
+            /** Today Quantity Total */
+            today_quantity_total: number;
+            /** Today Session Count */
+            today_session_count: number;
+        };
+        /**
+         * DashboardResponse
+         * @description Complete server-derived Today Dashboard payload for GET /api/v1/dashboard.
+         */
+        DashboardResponse: {
+            /**
+             * As Of Date
+             * Format: date
+             */
+            as_of_date: string;
+            /** Recent Sessions */
+            recent_sessions: components["schemas"]["SessionLogResponse"][];
+            summary: components["schemas"]["DashboardSummary"];
+            /** Today Habits */
+            today_habits: components["schemas"]["DashboardHabitItem"][];
+        };
+        /**
+         * DashboardSummary
+         * @description Aggregate Plan/Trigger progress counters for as_of_date.
+         */
+        DashboardSummary: {
+            /** Completed Today Count */
+            completed_today_count: number;
+            /** Scheduled Today Count */
+            scheduled_today_count: number;
+            /** Total Active Habits */
+            total_active_habits: number;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HabitCreate
+         * @description Request payload for creating a new Habit.
+         */
+        HabitCreate: {
+            /** Config Json */
+            config_json?: {
+                [key: string]: unknown;
+            };
+            /** Description */
+            description?: string | null;
+            /**
+             * Domain
+             * @default generic
+             * @enum {string}
+             */
+            domain: "generic" | "kettlebell" | "reading";
+            /**
+             * Frequency Type
+             * @default daily
+             * @enum {string}
+             */
+            frequency_type: "daily" | "weekly_days";
+            /** Name */
+            name: string;
+            /** Target Value */
+            target_value?: number | null;
+            /** Target Weekdays */
+            target_weekdays?: number[] | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * HabitListResponse
+         * @description Paginated/collection response for GET /api/v1/habits.
+         */
+        HabitListResponse: {
+            /** Items */
+            items: components["schemas"]["HabitResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * HabitResponse
+         * @description Public API representation of a Habit with server-computed Streak metrics.
+         */
+        HabitResponse: {
+            /** Config Json */
+            config_json: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "generic" | "kettlebell" | "reading";
+            /**
+             * Frequency Type
+             * @enum {string}
+             */
+            frequency_type: "daily" | "weekly_days";
+            /** Id */
+            id: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Name */
+            name: string;
+            streak: components["schemas"]["StreakSummaryResponse"];
+            /** Target Value */
+            target_value: number | null;
+            /** Target Weekdays */
+            target_weekdays: number[] | null;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * HabitUpdate
+         * @description Partial update payload for modifying a Habit's configuration.
+         */
+        HabitUpdate: {
+            /** Config Json */
+            config_json?: {
+                [key: string]: unknown;
+            } | null;
+            /** Description */
+            description?: string | null;
+            /** Domain */
+            domain?: ("generic" | "kettlebell" | "reading") | null;
+            /** Frequency Type */
+            frequency_type?: ("daily" | "weekly_days") | null;
+            /** Name */
+            name?: string | null;
+            /** Target Value */
+            target_value?: number | null;
+            /** Target Weekdays */
+            target_weekdays?: number[] | null;
+            /** Unit */
+            unit?: string | null;
+        };
         /**
          * HealthResponse
          * @description Structured health-check payload for GET /api/v1/health.
@@ -53,6 +365,110 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * SessionLogCreate
+         * @description Append-only request payload for recording a new immutable Session/Log.
+         */
+        SessionLogCreate: {
+            /** Local Date */
+            local_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Payload Json */
+            payload_json?: {
+                [key: string]: unknown;
+            };
+            /** Quantity */
+            quantity?: number | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * SessionLogCreatedResponse
+         * @description Response returned upon appending a Session/Log, including updated Streak.
+         */
+        SessionLogCreatedResponse: {
+            session: components["schemas"]["SessionLogResponse"];
+            streak: components["schemas"]["StreakSummaryResponse"];
+        };
+        /**
+         * SessionLogListResponse
+         * @description Reverse-chronological collection of immutable Session/Log entries.
+         */
+        SessionLogListResponse: {
+            /** Items */
+            items: components["schemas"]["SessionLogResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * SessionLogResponse
+         * @description Public API representation of an immutable Session/Log record.
+         */
+        SessionLogResponse: {
+            /**
+             * Habit Domain
+             * @enum {string}
+             */
+            habit_domain: "generic" | "kettlebell" | "reading";
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Is Archived */
+            habit_is_archived: boolean;
+            /** Habit Name */
+            habit_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Logged At
+             * Format: date-time
+             */
+            logged_at: string;
+            /** Notes */
+            notes: string | null;
+            /** Payload Json */
+            payload_json: {
+                [key: string]: unknown;
+            };
+            /** Quantity */
+            quantity: number | null;
+            /** Unit */
+            unit: string | null;
+        };
+        /**
+         * StreakSummaryResponse
+         * @description Server-derived Streak summary attached to Habit responses.
+         */
+        StreakSummaryResponse: {
+            /** Completed Today */
+            completed_today: boolean;
+            /** Current Streak */
+            current_streak: number;
+            /** Last Completed Date */
+            last_completed_date: string | null;
+            /** Longest Streak */
+            longest_streak: number;
+            /** Total Sessions */
+            total_sessions: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -62,6 +478,314 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_habits_api_v1_habits_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+                domain?: ("generic" | "kettlebell" | "reading") | null;
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_habit_api_v1_habits_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_habit_api_v1_habits__habit_id__get: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_habit_api_v1_habits__habit_id__patch: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_habit_api_v1_habits__habit_id__archive_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_habit_api_v1_habits__habit_id__restore_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_habit_sessions_api_v1_habits__habit_id__sessions_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+                to_date?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_habit_session_api_v1_habits__habit_id__sessions_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionLogCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionLogCreatedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -87,6 +811,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    list_sessions_api_v1_sessions_get: {
+        parameters: {
+            query?: {
+                habit_id?: string | null;
+                from_date?: string | null;
+                to_date?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionLogListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
