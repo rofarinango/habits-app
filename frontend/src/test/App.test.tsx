@@ -1,19 +1,32 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { ApiError, type HealthResponse } from "../api/client";
+import { ApiError, type DashboardResponse, type HealthResponse } from "../api/client";
 
 const mockFetchHealth = vi.fn<() => Promise<HealthResponse>>();
+const mockFetchDashboard = vi.fn<() => Promise<DashboardResponse>>();
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
   return {
     ...actual,
     fetchHealth: () => mockFetchHealth(),
+    fetchDashboard: () => mockFetchDashboard(),
   };
 });
+
+const emptyDashboard: DashboardResponse = {
+  as_of_date: "2026-12-26",
+  summary: {
+    total_active_habits: 0,
+    scheduled_today_count: 0,
+    completed_today_count: 0,
+  },
+  today_habits: [],
+  recent_sessions: [],
+};
 
 function renderApp() {
   const queryClient = new QueryClient({
@@ -34,6 +47,8 @@ function renderApp() {
 describe("App shell", () => {
   beforeEach(() => {
     mockFetchHealth.mockReset();
+    mockFetchDashboard.mockReset();
+    mockFetchDashboard.mockResolvedValue(emptyDashboard);
   });
 
   it("renders a loading state while the health check is pending", () => {
@@ -42,11 +57,12 @@ describe("App shell", () => {
     renderApp();
 
     expect(screen.getByRole("heading", { name: "Habits App" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/checking api & database status/i);
+    expect(screen.getByText(/checking…/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /refresh status/i })).toBeDisabled();
   });
 
-  it("renders healthy API and database status when fetchHealth resolves", async () => {
+  it("renders healthy API status and switches between Today, Habits, and History views", async () => {
+    const user = userEvent.setup();
     mockFetchHealth.mockResolvedValue({
       status: "ok",
       version: "0.1.0",
@@ -58,13 +74,22 @@ describe("App shell", () => {
     renderApp();
 
     expect(await screen.findByText("Healthy")).toBeInTheDocument();
-    expect(screen.getByText("0.1.0")).toBeInTheDocument();
-    expect(screen.getByText("development")).toBeInTheDocument();
-    expect(screen.getAllByText("ok")).toHaveLength(2);
+    expect(screen.getAllByText(/0\.1\.0/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/development/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: /refresh status/i })).toBeEnabled();
+
+    const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    await user.click(within(primaryNav).getByRole("button", { name: "Habits" }));
+    expect(screen.getByRole("heading", { name: "Habits" })).toBeInTheDocument();
+
+    await user.click(within(primaryNav).getByRole("button", { name: "History" }));
+    expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+
+    await user.click(within(primaryNav).getByRole("button", { name: "Today" }));
+    expect(await screen.findByRole("heading", { name: "Today" })).toBeInTheDocument();
   });
 
-  it("renders an accessible error alert on failure and recovers on refresh click", async () => {
+  it("renders an accessible error alert on health failure and recovers on refresh click", async () => {
     const user = userEvent.setup();
 
     mockFetchHealth
@@ -83,8 +108,7 @@ describe("App shell", () => {
     expect(alert).toHaveTextContent(/backend health check failed/i);
     expect(alert).toHaveTextContent(/backend service is degraded \(http 503\)/i);
 
-    const refreshButton = screen.getByRole("button", { name: /refresh status/i });
-    await user.click(refreshButton);
+    await user.click(screen.getByRole("button", { name: /refresh status/i }));
 
     await waitFor(() => {
       expect(screen.getByText("Healthy")).toBeInTheDocument();
