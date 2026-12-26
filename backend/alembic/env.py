@@ -2,6 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+from app import models as _models  # noqa: F401
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import create_engine_for_url, ensure_sqlite_parent_dir
