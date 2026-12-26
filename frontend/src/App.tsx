@@ -10,8 +10,9 @@ import { useState } from "react";
 import { useHealthQuery } from "./api/queries";
 import { Badge } from "./components/ui/badge";
 import { Button } from "./components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
 import { TodayDashboard } from "./features/dashboard/TodayDashboard";
+import { HabitsView } from "./features/habits/HabitsView";
+import { HistoryView } from "./features/history/HistoryView";
 import { getLocalIsoDate } from "./lib/date";
 import { cn } from "./lib/utils";
 
@@ -133,27 +134,9 @@ export function App() {
           <TodayDashboard asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
         ) : null}
 
-        {activeTab === "habits" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Habits</CardTitle>
-              <CardDescription>
-                Manage your recurring Habit definitions and archive lifecycle.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        ) : null}
+        {activeTab === "habits" ? <HabitsView asOfDate={asOfDate} /> : null}
 
-        {activeTab === "history" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>History</CardTitle>
-              <CardDescription>
-                Review your immutable reverse-chronological Session/Log timeline.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        ) : null}
+        {activeTab === "history" ? <HistoryView asOfDate={asOfDate} /> : null}
       </main>
 
       <nav

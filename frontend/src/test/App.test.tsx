@@ -3,10 +3,18 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
-import { ApiError, type DashboardResponse, type HealthResponse } from "../api/client";
+import {
+  ApiError,
+  type DashboardResponse,
+  type HabitListResponse,
+  type HealthResponse,
+  type SessionLogListResponse,
+} from "../api/client";
 
 const mockFetchHealth = vi.fn<() => Promise<HealthResponse>>();
 const mockFetchDashboard = vi.fn<() => Promise<DashboardResponse>>();
+const mockFetchHabits = vi.fn<() => Promise<HabitListResponse>>();
+const mockFetchSessions = vi.fn<() => Promise<SessionLogListResponse>>();
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -14,6 +22,8 @@ vi.mock("../api/client", async (importOriginal) => {
     ...actual,
     fetchHealth: () => mockFetchHealth(),
     fetchDashboard: () => mockFetchDashboard(),
+    fetchHabits: () => mockFetchHabits(),
+    fetchSessions: () => mockFetchSessions(),
   };
 });
 
@@ -48,7 +58,11 @@ describe("App shell", () => {
   beforeEach(() => {
     mockFetchHealth.mockReset();
     mockFetchDashboard.mockReset();
+    mockFetchHabits.mockReset();
+    mockFetchSessions.mockReset();
     mockFetchDashboard.mockResolvedValue(emptyDashboard);
+    mockFetchHabits.mockResolvedValue({ items: [], total: 0 });
+    mockFetchSessions.mockResolvedValue({ items: [], total: 0 });
   });
 
   it("renders a loading state while the health check is pending", () => {
