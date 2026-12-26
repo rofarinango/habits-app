@@ -1,9 +1,21 @@
+from collections.abc import Iterator
+from pathlib import Path
+
 from fastapi import FastAPI
 from httpx import AsyncClient
+from sqlalchemy.exc import OperationalError
 
 from app.api.v1.health import HealthResponse
 from app.core.config import Settings
 from app.core.context import RequestContext, get_request_context
+from app.db.session import get_db
+
+
+class _FailingSession:
+    """Minimal Session stub whose execute() raises a SQLAlchemy OperationalError."""
+
+    def execute(self, _statement: object) -> object:
+        raise OperationalError("SELECT 1", {}, Exception("simulated database failure"))
 
 
 async def test_health_endpoint_returns_200_and_valid_schema(
@@ -17,8 +29,45 @@ async def test_health_endpoint_returns_200_and_valid_schema(
     assert payload.status == "ok"
     assert payload.version == test_settings.app_version
     assert payload.environment == "test"
-    assert payload.database == "not_configured"
+    assert payload.database == "ok"
     assert payload.timestamp.tzinfo is not None
+
+
+async def test_health_endpoint_returns_503_when_database_probe_fails(
+    app: FastAPI,
+    client: AsyncClient,
+    test_settings: Settings,
+) -> None:
+    def override_get_db() -> Iterator[_FailingSession]:
+        yield _FailingSession()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        response = await client.get("/api/v1/health")
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+    assert response.status_code == 503
+    payload = HealthResponse.model_validate(response.json())
+    assert payload.status == "degraded"
+    assert payload.version == test_settings.app_version
+    assert payload.environment == "test"
+    assert payload.database == "error"
+    assert payload.timestamp.tzinfo is not None
+
+
+async def test_health_uses_isolated_tmp_database(
+    client: AsyncClient,
+    test_settings: Settings,
+    tmp_path: Path,
+) -> None:
+    default_settings = Settings()
+    assert str(tmp_path) in test_settings.database_url
+    assert test_settings.database_url != default_settings.database_url
+
+    response = await client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert (tmp_path / "test.db").exists()
 
 
 async def test_request_context_default_and_override(
@@ -59,7 +108,9 @@ async def test_openapi_schema_exposes_health_endpoint_and_model(
     assert response.status_code == 200
     schema = response.json()
     assert "/api/v1/health" in schema["paths"]
-    assert "get" in schema["paths"]["/api/v1/health"]
+    health_get = schema["paths"]["/api/v1/health"]["get"]
+    assert "200" in health_get["responses"]
+    assert "503" in health_get["responses"]
 
     health_schema = schema["components"]["schemas"]["HealthResponse"]
     assert set(health_schema["required"]) == {
