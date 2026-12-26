@@ -25,10 +25,16 @@ habits-app/
 
 ## Prerequisites
 
-- **Python 3.12+** and **[uv](https://docs.astral.sh/uv/)**
-- **Node.js 20+ (LTS)** and **[pnpm](https://pnpm.io/)**
+- **[mise](https://mise.jdx.dev/)** — installs and isolates the exact project toolchain versions defined in [mise.toml](./mise.toml) (`python`, `uv`, `node`, `pnpm`)
 - **Docker** and **Docker Compose** (v2)
 - **GNU Make**
+
+To set up the isolated project toolchain:
+
+```bash
+mise trust
+mise install
+```
 
 ## Local-First Git & Branch Workflow
 

@@ -24,8 +24,9 @@
 - **Package Manager**: **pnpm**.
 - **Data Fetching & API Client**: **TanStack Query** paired with a **typed API client generated from FastAPI's OpenAPI schema**, ensuring compile-time contract alignment between backend and frontend.
 
-### Runtime & Hosting
+### Runtime, Toolchain Isolation & Hosting
 
+- **Toolchain Version Management**: **[mise](https://mise.jdx.dev/)** (`mise.toml` at repo root) pins and isolates project-scoped runtime and CLI tool versions (`python`, `uv`, `node`, `pnpm`) so local environments stay isolated from global machine installs and match CI versions deterministically.
 - **Local Development**: **Docker Compose** to run backend, frontend, and local tooling consistently across environments.
 - **Deployment Target**: Container-ready builds targeting cloud/container hosting (e.g., **Fly.io**, **Railway**, or **Render**) when ready to deploy beyond local development.
 

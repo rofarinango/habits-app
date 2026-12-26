@@ -15,6 +15,7 @@ echo "Verifying Phase 0 monorepo hygiene & governance templates..."
 REQUIRED_FILES=(
   ".gitignore"
   ".editorconfig"
+  "mise.toml"
   "README.md"
   ".github/pull_request_template.md"
   "docs/self-review-checklist.md"

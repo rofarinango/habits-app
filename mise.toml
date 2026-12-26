@@ -1,0 +1,5 @@
+[tools]
+python = "3.12"
+uv = "0.14"
+node = "22"
+pnpm = "10"
