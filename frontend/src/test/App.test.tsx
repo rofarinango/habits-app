@@ -42,6 +42,11 @@ const emptyDashboard: DashboardResponse = {
   },
   today_habits: [],
   active_books: [],
+  achievements_summary: {
+    total_count: 14,
+    unlocked_count: 0,
+    recent_unlocks: [],
+  },
   recent_sessions: [],
 };
 

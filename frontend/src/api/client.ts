@@ -52,11 +52,20 @@ export type BookCreate = components["schemas"]["BookCreate"];
 export type BookUpdate = components["schemas"]["BookUpdate"];
 export type BookStatusUpdate = components["schemas"]["BookStatusUpdate"];
 export type Book = components["schemas"]["BookResponse"];
+export type BookStatusResponse = components["schemas"]["BookStatusResponse"];
 export type BookListResponse = components["schemas"]["BookListResponse"];
 export type ReadingSessionCreate = components["schemas"]["ReadingSessionCreate"];
 export type ReadingSessionSummary = components["schemas"]["ReadingSessionSummaryResponse"];
 export type ReadingSessionCreatedResponse = components["schemas"]["ReadingSessionCreatedResponse"];
 export type ReadingHistoryResponse = components["schemas"]["ReadingHistoryResponse"];
+
+export type AchievementCategory = components["schemas"]["AchievementResponse"]["category"];
+export type AchievementStatus = components["schemas"]["AchievementResponse"]["status"];
+export type AchievementDomain = components["schemas"]["AchievementResponse"]["domain"];
+export type AchievementUnit = components["schemas"]["AchievementResponse"]["unit"];
+export type Achievement = components["schemas"]["AchievementResponse"];
+export type AchievementListResponse = components["schemas"]["AchievementListResponse"];
+export type DashboardAchievementsSummary = components["schemas"]["DashboardAchievementsSummary"];
 
 export interface FetchDashboardParams {
   as_of_date?: string;
@@ -102,6 +111,13 @@ export interface FetchReadingHistoryParams {
   from_date?: string;
   to_date?: string;
   limit?: number;
+}
+
+export interface FetchAchievementsParams {
+  category?: AchievementCategory;
+  status?: AchievementStatus;
+  display_unit?: WeightUnit;
+  as_of_date?: string;
 }
 
 export class ApiError extends Error {
@@ -423,7 +439,7 @@ export async function updateBookStatus(
   bookId: string,
   body: BookStatusUpdate,
   client: ApiClient = apiClient,
-): Promise<Book> {
+): Promise<BookStatusResponse> {
   const result = await client.POST("/api/v1/books/{book_id}/status", {
     params: {
       path: { book_id: bookId },
@@ -475,4 +491,14 @@ export async function fetchReadingHistory(
     params: params ? { query: params } : undefined,
   });
   return assertOk(result, "Fetch reading history");
+}
+
+export async function fetchAchievements(
+  params?: FetchAchievementsParams,
+  client: ApiClient = apiClient,
+): Promise<AchievementListResponse> {
+  const result = await client.GET("/api/v1/achievements", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch achievements");
 }
