@@ -18,6 +18,7 @@ from app.schemas.kettlebell import (
     WorkoutSetResponse,
 )
 from app.schemas.routine import WeightUnit
+from app.services.achievements import evaluate_and_persist_achievements
 from app.services.habit import load_logs_by_habit_ids, to_streak_response
 from app.services.kettlebell import (
     ComputedWorkoutTotals,
@@ -278,10 +279,19 @@ def complete_routine_session(
         display_unit=default_unit,
     )
 
+    newly_unlocked = evaluate_and_persist_achievements(
+        db,
+        actor_id=actor_id,
+        trigger_session_id=log.id,
+        as_of_date=streak_eval_date,
+        display_unit=default_unit,
+    )
+
     return RoutineSessionCreatedResponse(
         session=to_session_log_response(log, routine.habit),
         workout=workout,
         streak=to_streak_response(streak),
+        newly_unlocked_achievements=newly_unlocked,
     )
 
 

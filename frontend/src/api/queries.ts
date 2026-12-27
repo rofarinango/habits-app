@@ -11,12 +11,14 @@ import {
   createBook,
   createHabit,
   createRoutine,
+  type FetchAchievementsParams,
   type FetchBooksParams,
   type FetchHabitsParams,
   type FetchKettlebellHistoryParams,
   type FetchReadingHistoryParams,
   type FetchRoutinesParams,
   type FetchSessionsParams,
+  fetchAchievements,
   fetchBook,
   fetchBooks,
   fetchDashboard,
@@ -64,6 +66,8 @@ export const queryKeys = {
   book: (bookId: string) => ["books", "detail", bookId] as const,
   readingHistoryAll: ["readingHistory"] as const,
   readingHistory: (params: FetchReadingHistoryParams) => ["readingHistory", params] as const,
+  achievementsAll: ["achievements"] as const,
+  achievements: (params: FetchAchievementsParams) => ["achievements", params] as const,
 };
 
 export async function invalidateHabitDomainQueries(queryClient: QueryClient): Promise<void> {
@@ -75,6 +79,7 @@ export async function invalidateHabitDomainQueries(queryClient: QueryClient): Pr
     queryClient.invalidateQueries({ queryKey: queryKeys.kettlebellHistoryAll }),
     queryClient.invalidateQueries({ queryKey: queryKeys.booksAll }),
     queryClient.invalidateQueries({ queryKey: queryKeys.readingHistoryAll }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.achievementsAll }),
   ]);
 }
 
@@ -178,6 +183,19 @@ export function useReadingHistoryQuery(params?: FetchReadingHistoryParams) {
   return useQuery({
     queryKey: queryKeys.readingHistory(effectiveParams),
     queryFn: () => fetchReadingHistory(effectiveParams),
+  });
+}
+
+export function useAchievementsQuery(params?: FetchAchievementsParams) {
+  const effectiveParams: FetchAchievementsParams = {
+    display_unit: params?.display_unit ?? "kg",
+    as_of_date: params?.as_of_date ?? getLocalIsoDate(),
+    ...(params?.category ? { category: params.category } : {}),
+    ...(params?.status ? { status: params.status } : {}),
+  };
+  return useQuery({
+    queryKey: queryKeys.achievements(effectiveParams),
+    queryFn: () => fetchAchievements(effectiveParams),
   });
 }
 

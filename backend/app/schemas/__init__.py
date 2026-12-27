@@ -1,9 +1,15 @@
+from app.schemas.achievement import (
+    AchievementListResponse,
+    AchievementResponse,
+    DashboardAchievementsSummary,
+)
 from app.schemas.book import (
     BookCreate,
     BookListResponse,
     BookProgressResponse,
     BookResponse,
     BookStatus,
+    BookStatusResponse,
     BookStatusUpdate,
     BookUpdate,
     ReadingUnit,
@@ -56,13 +62,17 @@ from app.schemas.session_log import (
 )
 
 __all__ = [
+    "AchievementListResponse",
+    "AchievementResponse",
     "BookCreate",
     "BookListResponse",
     "BookProgressResponse",
     "BookResponse",
     "BookStatus",
+    "BookStatusResponse",
     "BookStatusUpdate",
     "BookUpdate",
+    "DashboardAchievementsSummary",
     "DashboardHabitItem",
     "DashboardResponse",
     "DashboardSummary",

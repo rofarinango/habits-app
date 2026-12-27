@@ -34,11 +34,16 @@ import { RoutineFormDialog } from "./RoutineFormDialog";
 export interface RoutinesViewProps {
   asOfDate: string;
   onNavigateToHabits: () => void;
+  onNavigateToAchievements?: () => void;
 }
 
 type RoutinesSubView = "templates" | "history";
 
-export function RoutinesView({ asOfDate, onNavigateToHabits }: RoutinesViewProps) {
+export function RoutinesView({
+  asOfDate,
+  onNavigateToHabits,
+  onNavigateToAchievements,
+}: RoutinesViewProps) {
   const archiveToggleId = useId();
   const [subView, setSubView] = useState<RoutinesSubView>("templates");
   const [includeArchived, setIncludeArchived] = useState(false);
@@ -99,6 +104,7 @@ export function RoutinesView({ asOfDate, onNavigateToHabits }: RoutinesViewProps
           setActiveWorkoutRoutineId(null);
           setSubView("history");
         }}
+        onNavigateToAchievements={onNavigateToAchievements}
       />
     );
   }

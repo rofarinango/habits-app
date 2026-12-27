@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import {
+  type AchievementListResponse,
   ApiError,
   archiveBook,
   archiveHabit,
@@ -12,6 +13,7 @@ import {
   createHabit,
   createRoutine,
   type DashboardResponse,
+  fetchAchievements,
   fetchBook,
   fetchBooks,
   fetchDashboard,
@@ -160,6 +162,11 @@ describe("API client", () => {
       },
       today_habits: [],
       active_books: [],
+      achievements_summary: {
+        total_count: 14,
+        unlocked_count: 0,
+        recent_unlocks: [],
+      },
       recent_sessions: [],
     };
 
@@ -314,6 +321,7 @@ describe("API client", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.kettlebellHistoryAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.booksAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.readingHistoryAll });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.achievementsAll });
   });
 
   it("invokes all Routine and Kettlebell API helpers with serialized params and typed responses", async () => {
@@ -702,5 +710,50 @@ describe("API client", () => {
       status: 409,
       message: "Cannot log a reading session for completed book 'book-1'.",
     });
+  });
+
+  it("calls GET /api/v1/achievements with serialized filters and returns typed AchievementListResponse", async () => {
+    const payload: AchievementListResponse = {
+      display_unit: "lb",
+      total_count: 14,
+      unlocked_count: 1,
+      in_progress_count: 1,
+      locked_count: 12,
+      items: [
+        {
+          key: "kb_volume_500kg",
+          title: "First Half-Ton",
+          description: "Lift 500 kg of cumulative Kettlebell volume.",
+          category: "volume",
+          domain: "kettlebell",
+          status: "unlocked",
+          current_value: 1128.22,
+          target_value: 1102.31,
+          unit: "lb",
+          percent_complete: 100,
+          unlocked_at: "2026-12-26T15:00:00Z",
+        },
+      ],
+    };
+
+    let seenUrl = "";
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async (input) => {
+        const request = input instanceof Request ? input : new Request(input);
+        seenUrl = `${request.method} ${request.url}`;
+        return jsonResponse(payload, 200);
+      }),
+    });
+
+    const result = await fetchAchievements(
+      { category: "volume", status: "unlocked", display_unit: "lb", as_of_date: "2026-12-26" },
+      client,
+    );
+    expect(result.unlocked_count).toBe(1);
+    expect(result.items[0]?.unit).toBe("lb");
+    expect(seenUrl).toBe(
+      "GET http://localhost:8000/api/v1/achievements?category=volume&status=unlocked&display_unit=lb&as_of_date=2026-12-26",
+    );
   });
 });

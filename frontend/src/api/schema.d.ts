@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Achievements
+         * @description Return the actor's read-only Achievement catalog with live server-derived progress.
+         */
+        get: operations["list_achievements_api_v1_achievements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/books": {
         parameters: {
             query?: never;
@@ -457,6 +477,67 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AchievementListResponse
+         * @description Server-computed Achievement catalog response with summary counts.
+         */
+        AchievementListResponse: {
+            /**
+             * Display Unit
+             * @enum {string}
+             */
+            display_unit: "kg" | "lb";
+            /** In Progress Count */
+            in_progress_count: number;
+            /** Items */
+            items: components["schemas"]["AchievementResponse"][];
+            /** Locked Count */
+            locked_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Unlocked Count */
+            unlocked_count: number;
+        };
+        /**
+         * AchievementResponse
+         * @description Public API representation of a system-evaluated Achievement.
+         */
+        AchievementResponse: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "streak" | "volume" | "milestone";
+            /** Current Value */
+            current_value: number;
+            /** Description */
+            description: string;
+            /**
+             * Domain
+             * @enum {string}
+             */
+            domain: "any" | "kettlebell" | "reading";
+            /** Key */
+            key: string;
+            /** Percent Complete */
+            percent_complete: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "locked" | "in_progress" | "unlocked";
+            /** Target Value */
+            target_value: number;
+            /** Title */
+            title: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "days" | "kg" | "lb" | "pages" | "sessions" | "workouts" | "books";
+            /** Unlocked At */
+            unlocked_at: string | null;
+        };
+        /**
          * BookCreate
          * @description Request payload for manually adding a Book to the personal library.
          */
@@ -551,6 +632,52 @@ export interface components {
             updated_at: string;
         };
         /**
+         * BookStatusResponse
+         * @description Book lifecycle status transition response including newly unlocked Achievements.
+         */
+        BookStatusResponse: {
+            /** Author */
+            author: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /** Id */
+            id: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Newly Unlocked Achievements */
+            newly_unlocked_achievements?: components["schemas"]["AchievementResponse"][];
+            /** Notes */
+            notes: string | null;
+            progress: components["schemas"]["BookProgressResponse"];
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queue" | "currently_reading" | "completed";
+            /** Title */
+            title: string;
+            /** Total Chapters */
+            total_chapters: number | null;
+            /** Total Pages */
+            total_pages: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * BookStatusUpdate
          * @description Explicit Book lifecycle status transition request.
          */
@@ -578,6 +705,18 @@ export interface components {
             total_pages?: number | null;
         };
         /**
+         * DashboardAchievementsSummary
+         * @description Compact Achievement progress summary surfaced on GET /api/v1/dashboard.
+         */
+        DashboardAchievementsSummary: {
+            /** Recent Unlocks */
+            recent_unlocks: components["schemas"]["AchievementResponse"][];
+            /** Total Count */
+            total_count: number;
+            /** Unlocked Count */
+            unlocked_count: number;
+        };
+        /**
          * DashboardHabitItem
          * @description Server-computed Plan/Trigger row for an active Habit on as_of_date.
          */
@@ -598,6 +737,7 @@ export interface components {
          * @description Complete server-derived Today Dashboard payload for GET /api/v1/dashboard.
          */
         DashboardResponse: {
+            achievements_summary: components["schemas"]["DashboardAchievementsSummary"];
             /** Active Books */
             active_books: components["schemas"]["BookResponse"][];
             /**
@@ -946,6 +1086,8 @@ export interface components {
          */
         ReadingSessionCreatedResponse: {
             book: components["schemas"]["BookResponse"];
+            /** Newly Unlocked Achievements */
+            newly_unlocked_achievements?: components["schemas"]["AchievementResponse"][];
             session: components["schemas"]["SessionLogResponse"];
             streak: components["schemas"]["StreakSummaryResponse"];
         };
@@ -1161,6 +1303,8 @@ export interface components {
          * @description Response returned after persisting an immutable Kettlebell workout Session/Log.
          */
         RoutineSessionCreatedResponse: {
+            /** Newly Unlocked Achievements */
+            newly_unlocked_achievements?: components["schemas"]["AchievementResponse"][];
             session: components["schemas"]["SessionLogResponse"];
             streak: components["schemas"]["StreakSummaryResponse"];
             workout: components["schemas"]["KettlebellWorkoutSummaryResponse"];
@@ -1202,6 +1346,8 @@ export interface components {
          * @description Response returned upon appending a Session/Log, including updated Streak.
          */
         SessionLogCreatedResponse: {
+            /** Newly Unlocked Achievements */
+            newly_unlocked_achievements?: components["schemas"]["AchievementResponse"][];
             session: components["schemas"]["SessionLogResponse"];
             streak: components["schemas"]["StreakSummaryResponse"];
         };
@@ -1390,6 +1536,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_achievements_api_v1_achievements_get: {
+        parameters: {
+            query?: {
+                category?: ("streak" | "volume" | "milestone") | null;
+                status?: ("locked" | "in_progress" | "unlocked") | null;
+                display_unit?: "kg" | "lb";
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AchievementListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_books_api_v1_books_get: {
         parameters: {
             query?: {
@@ -1642,7 +1822,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookResponse"];
+                    "application/json": components["schemas"]["BookStatusResponse"];
                 };
             };
             /** @description Validation Error */

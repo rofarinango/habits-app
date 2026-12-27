@@ -6,6 +6,7 @@ import type {
   Book,
   BookCreate,
   BookListResponse,
+  BookStatusResponse,
   BookStatusUpdate,
   BookUpdate,
   FetchBooksParams,
@@ -19,7 +20,8 @@ const mockFetchHabits = vi.fn<(params?: FetchHabitsParams) => Promise<HabitListR
 const mockFetchBooks = vi.fn<(params?: FetchBooksParams) => Promise<BookListResponse>>();
 const mockCreateBook = vi.fn<(body: BookCreate) => Promise<Book>>();
 const mockUpdateBook = vi.fn<(bookId: string, body: BookUpdate) => Promise<Book>>();
-const mockUpdateBookStatus = vi.fn<(bookId: string, body: BookStatusUpdate) => Promise<Book>>();
+const mockUpdateBookStatus =
+  vi.fn<(bookId: string, body: BookStatusUpdate) => Promise<BookStatusResponse>>();
 const mockArchiveBook = vi.fn<(bookId: string) => Promise<Book>>();
 const mockRestoreBook = vi.fn<(bookId: string) => Promise<Book>>();
 
@@ -180,7 +182,25 @@ describe("ReadingView", () => {
       }
       return { items: [queuedBook], total: 1 };
     });
-    mockUpdateBookStatus.mockResolvedValue({ ...queuedBook, status: "currently_reading" });
+    mockUpdateBookStatus.mockResolvedValue({
+      ...queuedBook,
+      status: "completed",
+      newly_unlocked_achievements: [
+        {
+          key: "first_book_completed",
+          title: "Cover to Cover",
+          description: "Finish your first book in your personal library.",
+          category: "milestone",
+          domain: "reading",
+          status: "unlocked",
+          current_value: 1,
+          target_value: 1,
+          unit: "books",
+          percent_complete: 100,
+          unlocked_at: "2026-12-26T20:00:00Z",
+        },
+      ],
+    });
     mockUpdateBook.mockResolvedValue({ ...queuedBook, title: "Deep Work Revised" });
     mockArchiveBook.mockResolvedValue({ ...queuedBook, is_archived: true });
     mockRestoreBook.mockResolvedValue({ ...archivedBook, is_archived: false });
@@ -197,6 +217,7 @@ describe("ReadingView", () => {
     await waitFor(() => {
       expect(mockUpdateBookStatus).toHaveBeenCalledWith("book-1", { status: "completed" });
     });
+    expect(await screen.findByText("Cover to Cover")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /^edit$/i }));
     const dialog = await screen.findByRole("dialog");

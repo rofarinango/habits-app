@@ -4,6 +4,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
+from app.schemas.achievement import DashboardAchievementsSummary
 from app.schemas.book import BookResponse
 from app.schemas.habit import HabitResponse
 from app.schemas.session_log import SessionLogResponse
@@ -35,4 +36,5 @@ class DashboardResponse(BaseModel):
     summary: DashboardSummary
     today_habits: list[DashboardHabitItem]
     active_books: list[BookResponse]
+    achievements_summary: DashboardAchievementsSummary
     recent_sessions: list[SessionLogResponse]

@@ -4,6 +4,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.achievement import AchievementResponse
 from app.schemas.book import BookResponse, ReadingUnit
 from app.schemas.habit import StreakSummaryResponse
 from app.schemas.session_log import SessionLogResponse
@@ -52,6 +53,7 @@ class ReadingSessionCreatedResponse(BaseModel):
     session: SessionLogResponse
     book: BookResponse
     streak: StreakSummaryResponse
+    newly_unlocked_achievements: list[AchievementResponse] = Field(default_factory=list)
 
 
 class ReadingHistoryResponse(BaseModel):

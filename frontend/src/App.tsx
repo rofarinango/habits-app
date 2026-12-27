@@ -7,11 +7,13 @@ import {
   History,
   ListChecks,
   RefreshCw,
+  Trophy,
 } from "lucide-react";
 import { useState } from "react";
-import { useHealthQuery } from "./api/queries";
+import { useAchievementsQuery, useHealthQuery } from "./api/queries";
 import { Badge } from "./components/ui/badge";
 import { Button } from "./components/ui/button";
+import { AchievementsView } from "./features/achievements/AchievementsView";
 import { TodayDashboard } from "./features/dashboard/TodayDashboard";
 import { HabitsView } from "./features/habits/HabitsView";
 import { HistoryView } from "./features/history/HistoryView";
@@ -20,10 +22,10 @@ import { RoutinesView } from "./features/routines/RoutinesView";
 import { getLocalIsoDate } from "./lib/date";
 import { cn } from "./lib/utils";
 
-type NavTab = "today" | "routines" | "reading" | "habits" | "history";
+type NavTab = "today" | "routines" | "reading" | "habits" | "history" | "achievements";
 
 const NAV_ITEMS: ReadonlyArray<{
-  id: NavTab;
+  id: Exclude<NavTab, "achievements">;
   label: string;
   icon: typeof CalendarCheck2;
 }> = [
@@ -38,6 +40,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>("today");
   const asOfDate = getLocalIsoDate();
   const healthQuery = useHealthQuery();
+  const achievementsQuery = useAchievementsQuery({ as_of_date: asOfDate });
 
   const isHealthy =
     healthQuery.isSuccess && healthQuery.data.status === "ok" && healthQuery.data.database === "ok";
@@ -80,6 +83,21 @@ export function App() {
           </div>
 
           <section className="flex items-center gap-2" aria-label="System Health">
+            <Button
+              variant={activeTab === "achievements" ? "default" : "outline"}
+              size="sm"
+              aria-label="Achievements"
+              aria-current={activeTab === "achievements" ? "page" : undefined}
+              onClick={() => setActiveTab("achievements")}
+            >
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+              <span className="text-xs font-semibold">
+                {achievementsQuery.isSuccess
+                  ? `${achievementsQuery.data.unlocked_count}/${achievementsQuery.data.total_count}`
+                  : "Badges"}
+              </span>
+            </Button>
+
             {healthQuery.isPending ? (
               <Badge variant="secondary" role="status" aria-live="polite">
                 Checking…
@@ -137,20 +155,34 @@ export function App() {
         ) : null}
 
         {activeTab === "today" ? (
-          <TodayDashboard asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+          <TodayDashboard
+            asOfDate={asOfDate}
+            onNavigateToHabits={() => setActiveTab("habits")}
+            onNavigateToAchievements={() => setActiveTab("achievements")}
+          />
         ) : null}
 
         {activeTab === "routines" ? (
-          <RoutinesView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+          <RoutinesView
+            asOfDate={asOfDate}
+            onNavigateToHabits={() => setActiveTab("habits")}
+            onNavigateToAchievements={() => setActiveTab("achievements")}
+          />
         ) : null}
 
         {activeTab === "reading" ? (
-          <ReadingView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+          <ReadingView
+            asOfDate={asOfDate}
+            onNavigateToHabits={() => setActiveTab("habits")}
+            onNavigateToAchievements={() => setActiveTab("achievements")}
+          />
         ) : null}
 
         {activeTab === "habits" ? <HabitsView asOfDate={asOfDate} /> : null}
 
         {activeTab === "history" ? <HistoryView asOfDate={asOfDate} /> : null}
+
+        {activeTab === "achievements" ? <AchievementsView asOfDate={asOfDate} /> : null}
       </main>
 
       <nav

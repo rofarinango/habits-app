@@ -10,6 +10,7 @@ from app.schemas.book import (
     BookListResponse,
     BookResponse,
     BookStatus,
+    BookStatusResponse,
     BookStatusUpdate,
     BookUpdate,
 )
@@ -118,14 +119,14 @@ async def update_book(
 
 @router.post(
     "/{book_id}/status",
-    response_model=BookResponse,
+    response_model=BookStatusResponse,
 )
 async def update_book_status(
     book_id: str,
     payload: BookStatusUpdate,
     request_context: Annotated[RequestContext, Depends(get_request_context)],
     db: Annotated[Session, Depends(get_db)],
-) -> BookResponse:
+) -> BookStatusResponse:
     """Transition a book between queue, currently_reading, and completed states."""
     try:
         return book_service.update_book_status(

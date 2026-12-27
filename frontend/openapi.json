@@ -1,6 +1,148 @@
 {
   "components": {
     "schemas": {
+      "AchievementListResponse": {
+        "description": "Server-computed Achievement catalog response with summary counts.",
+        "properties": {
+          "display_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Display Unit",
+            "type": "string"
+          },
+          "in_progress_count": {
+            "title": "In Progress Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "locked_count": {
+            "title": "Locked Count",
+            "type": "integer"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "unlocked_count": {
+            "title": "Unlocked Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "display_unit",
+          "total_count",
+          "unlocked_count",
+          "in_progress_count",
+          "locked_count",
+          "items"
+        ],
+        "title": "AchievementListResponse",
+        "type": "object"
+      },
+      "AchievementResponse": {
+        "description": "Public API representation of a system-evaluated Achievement.",
+        "properties": {
+          "category": {
+            "enum": [
+              "streak",
+              "volume",
+              "milestone"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "current_value": {
+            "title": "Current Value",
+            "type": "number"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "any",
+              "kettlebell",
+              "reading"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "percent_complete": {
+            "title": "Percent Complete",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "locked",
+              "in_progress",
+              "unlocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_value": {
+            "title": "Target Value",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "days",
+              "kg",
+              "lb",
+              "pages",
+              "sessions",
+              "workouts",
+              "books"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unlocked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlocked At"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "description",
+          "category",
+          "domain",
+          "status",
+          "current_value",
+          "target_value",
+          "unit",
+          "percent_complete",
+          "unlocked_at"
+        ],
+        "title": "AchievementResponse",
+        "type": "object"
+      },
       "BookCreate": {
         "additionalProperties": false,
         "description": "Request payload for manually adding a Book to the personal library.",
@@ -278,6 +420,140 @@
         "title": "BookResponse",
         "type": "object"
       },
+      "BookStatusResponse": {
+        "description": "Book lifecycle status transition response including newly unlocked Achievements.",
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "newly_unlocked_achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Newly Unlocked Achievements",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/BookProgressResponse"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queue",
+              "currently_reading",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_chapters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Chapters"
+          },
+          "total_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Pages"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habit_id",
+          "habit_name",
+          "title",
+          "author",
+          "status",
+          "total_pages",
+          "total_chapters",
+          "notes",
+          "started_at",
+          "completed_at",
+          "is_archived",
+          "created_at",
+          "updated_at",
+          "progress"
+        ],
+        "title": "BookStatusResponse",
+        "type": "object"
+      },
       "BookStatusUpdate": {
         "additionalProperties": false,
         "description": "Explicit Book lifecycle status transition request.",
@@ -370,6 +646,33 @@
         "title": "BookUpdate",
         "type": "object"
       },
+      "DashboardAchievementsSummary": {
+        "description": "Compact Achievement progress summary surfaced on GET /api/v1/dashboard.",
+        "properties": {
+          "recent_unlocks": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Recent Unlocks",
+            "type": "array"
+          },
+          "total_count": {
+            "title": "Total Count",
+            "type": "integer"
+          },
+          "unlocked_count": {
+            "title": "Unlocked Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_count",
+          "unlocked_count",
+          "recent_unlocks"
+        ],
+        "title": "DashboardAchievementsSummary",
+        "type": "object"
+      },
       "DashboardHabitItem": {
         "description": "Server-computed Plan/Trigger row for an active Habit on as_of_date.",
         "properties": {
@@ -417,6 +720,9 @@
       "DashboardResponse": {
         "description": "Complete server-derived Today Dashboard payload for GET /api/v1/dashboard.",
         "properties": {
+          "achievements_summary": {
+            "$ref": "#/components/schemas/DashboardAchievementsSummary"
+          },
           "active_books": {
             "items": {
               "$ref": "#/components/schemas/BookResponse"
@@ -452,6 +758,7 @@
           "summary",
           "today_habits",
           "active_books",
+          "achievements_summary",
           "recent_sessions"
         ],
         "title": "DashboardResponse",
@@ -1290,6 +1597,13 @@
           "book": {
             "$ref": "#/components/schemas/BookResponse"
           },
+          "newly_unlocked_achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Newly Unlocked Achievements",
+            "type": "array"
+          },
           "session": {
             "$ref": "#/components/schemas/SessionLogResponse"
           },
@@ -1833,6 +2147,13 @@
       "RoutineSessionCreatedResponse": {
         "description": "Response returned after persisting an immutable Kettlebell workout Session/Log.",
         "properties": {
+          "newly_unlocked_achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Newly Unlocked Achievements",
+            "type": "array"
+          },
           "session": {
             "$ref": "#/components/schemas/SessionLogResponse"
           },
@@ -1979,6 +2300,13 @@
       "SessionLogCreatedResponse": {
         "description": "Response returned upon appending a Session/Log, including updated Streak.",
         "properties": {
+          "newly_unlocked_achievements": {
+            "items": {
+              "$ref": "#/components/schemas/AchievementResponse"
+            },
+            "title": "Newly Unlocked Achievements",
+            "type": "array"
+          },
           "session": {
             "$ref": "#/components/schemas/SessionLogResponse"
           },
@@ -2447,6 +2775,113 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/achievements": {
+      "get": {
+        "description": "Return the actor's read-only Achievement catalog with live server-derived progress.",
+        "operationId": "list_achievements_api_v1_achievements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "streak",
+                    "volume",
+                    "milestone"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "locked",
+                    "in_progress",
+                    "unlocked"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "display_unit",
+            "required": false,
+            "schema": {
+              "default": "kg",
+              "enum": [
+                "kg",
+                "lb"
+              ],
+              "title": "Display Unit",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AchievementListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Achievements",
+        "tags": [
+          "achievements"
+        ]
+      }
+    },
     "/api/v1/books": {
       "get": {
         "description": "List personal library books scoped to the active actor.",
@@ -2848,7 +3283,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookResponse"
+                  "$ref": "#/components/schemas/BookStatusResponse"
                 }
               }
             },

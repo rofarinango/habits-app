@@ -36,6 +36,7 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { cn } from "../../lib/utils";
+import { AchievementUnlockBanner } from "../achievements/AchievementUnlockBanner";
 
 interface PerformedSetDraft {
   key: string;
@@ -61,6 +62,7 @@ export interface GuidedWorkoutSessionProps {
   asOfDate: string;
   onExit: () => void;
   onViewHistory: () => void;
+  onNavigateToAchievements?: () => void;
 }
 
 let setDraftCounter = 0;
@@ -115,6 +117,7 @@ export function GuidedWorkoutSession({
   asOfDate,
   onExit,
   onViewHistory,
+  onNavigateToAchievements,
 }: GuidedWorkoutSessionProps) {
   const notesId = useId();
   const routineQuery = useRoutineQuery(routineId);
@@ -311,6 +314,14 @@ export function GuidedWorkoutSession({
               {completedResult.workout.habit_name} updated automatically.
             </span>
           </div>
+
+          {completedResult.newly_unlocked_achievements &&
+          completedResult.newly_unlocked_achievements.length > 0 ? (
+            <AchievementUnlockBanner
+              achievements={completedResult.newly_unlocked_achievements}
+              onViewAchievements={onNavigateToAchievements}
+            />
+          ) : null}
         </CardContent>
 
         <CardFooter className="flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">

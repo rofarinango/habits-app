@@ -4,6 +4,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.achievement import AchievementResponse
 from app.schemas.habit import StreakSummaryResponse
 from app.schemas.routine import WeightUnit
 from app.schemas.session_log import SessionLogResponse
@@ -115,6 +116,7 @@ class RoutineSessionCreatedResponse(BaseModel):
     session: SessionLogResponse
     workout: KettlebellWorkoutSummaryResponse
     streak: StreakSummaryResponse
+    newly_unlocked_achievements: list[AchievementResponse] = Field(default_factory=list)
 
 
 class VolumeTrendPointResponse(BaseModel):

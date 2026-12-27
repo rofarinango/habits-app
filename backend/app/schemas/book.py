@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.achievement import AchievementResponse
+
 BookStatus = Literal["queue", "currently_reading", "completed"]
 ReadingUnit = Literal["pages", "chapters"]
 
@@ -107,6 +109,12 @@ class BookResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     progress: BookProgressResponse
+
+
+class BookStatusResponse(BookResponse):
+    """Book lifecycle status transition response including newly unlocked Achievements."""
+
+    newly_unlocked_achievements: list[AchievementResponse] = Field(default_factory=list)
 
 
 class BookListResponse(BaseModel):

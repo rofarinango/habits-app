@@ -12,7 +12,12 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useId, useState } from "react";
-import type { Book, BookStatus, ReadingSessionCreatedResponse } from "../../api/client";
+import type {
+  Achievement,
+  Book,
+  BookStatus,
+  ReadingSessionCreatedResponse,
+} from "../../api/client";
 import {
   useArchiveBookMutation,
   useBooksQuery,
@@ -30,6 +35,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { AchievementUnlockBanner } from "../achievements/AchievementUnlockBanner";
 import { BookFormDialog } from "./BookFormDialog";
 import { LogReadingDialog } from "./LogReadingDialog";
 import { ReadingHistoryPanel } from "./ReadingHistoryPanel";
@@ -37,6 +43,7 @@ import { ReadingHistoryPanel } from "./ReadingHistoryPanel";
 export interface ReadingViewProps {
   asOfDate: string;
   onNavigateToHabits: () => void;
+  onNavigateToAchievements?: () => void;
 }
 
 type ReadingSubView = "library" | "history";
@@ -79,7 +86,11 @@ function formatProgressSummary(book: Book): string {
   return parts.join(" · ");
 }
 
-export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) {
+export function ReadingView({
+  asOfDate,
+  onNavigateToHabits,
+  onNavigateToAchievements,
+}: ReadingViewProps) {
   const archiveToggleId = useId();
   const [subView, setSubView] = useState<ReadingSubView>("library");
   const [shelfFilter, setShelfFilter] = useState<ShelfFilter>("all");
@@ -88,6 +99,7 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [loggingBook, setLoggingBook] = useState<Book | null>(null);
   const [recentFeedback, setRecentFeedback] = useState<string | null>(null);
+  const [newlyUnlocked, setNewlyUnlocked] = useState<Achievement[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const booksQuery = useBooksQuery({
@@ -122,7 +134,13 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
   async function handleStatusChange(book: Book, nextStatus: BookStatus) {
     setActionError(null);
     try {
-      await statusMutation.mutateAsync({ bookId: book.id, body: { status: nextStatus } });
+      const updated = await statusMutation.mutateAsync({
+        bookId: book.id,
+        body: { status: nextStatus },
+      });
+      if (updated.newly_unlocked_achievements && updated.newly_unlocked_achievements.length > 0) {
+        setNewlyUnlocked(updated.newly_unlocked_achievements);
+      }
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "Unable to update book status.");
     }
@@ -153,6 +171,9 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
     setRecentFeedback(
       `Logged ${result.book.title} · Current streak: ${streakCount} ${dayLabel}${completionNote}`,
     );
+    if (result.newly_unlocked_achievements && result.newly_unlocked_achievements.length > 0) {
+      setNewlyUnlocked(result.newly_unlocked_achievements);
+    }
   }
 
   return (
@@ -244,6 +265,14 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
         <ReadingHistoryPanel />
       ) : (
         <>
+          {newlyUnlocked.length > 0 ? (
+            <AchievementUnlockBanner
+              achievements={newlyUnlocked}
+              onDismiss={() => setNewlyUnlocked([])}
+              onViewAchievements={onNavigateToAchievements}
+            />
+          ) : null}
+
           {recentFeedback !== null ? (
             <div
               role="status"
