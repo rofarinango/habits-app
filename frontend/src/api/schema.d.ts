@@ -156,6 +156,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kettlebell/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Kettlebell History
+         * @description Retrieve actor-scoped Kettlebell workout history and cumulative volume trends.
+         */
+        get: operations["get_kettlebell_history_api_v1_kettlebell_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Routines
+         * @description List Kettlebell Routines scoped to the active actor.
+         */
+        get: operations["list_routines_api_v1_routines_get"];
+        put?: never;
+        /**
+         * Create Routine
+         * @description Create a reusable Kettlebell Routine template.
+         */
+        post: operations["create_routine_api_v1_routines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routines/{routine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Routine
+         * @description Retrieve a Routine template along with inline previous-session performance.
+         */
+        get: operations["get_routine_api_v1_routines__routine_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Routine
+         * @description Update a Routine template's metadata or ordered exercises.
+         */
+        patch: operations["update_routine_api_v1_routines__routine_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/routines/{routine_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Routine
+         * @description Archive a Routine template while preserving historical workout logs.
+         */
+        post: operations["archive_routine_api_v1_routines__routine_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routines/{routine_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Routine
+         * @description Restore an archived Routine template back to active status.
+         */
+        post: operations["restore_routine_api_v1_routines__routine_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/routines/{routine_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Routine Session
+         * @description Record a completed guided Kettlebell workout as an immutable Session/Log.
+         */
+        post: operations["complete_routine_session_api_v1_routines__routine_id__sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -366,6 +494,330 @@ export interface components {
             version: string;
         };
         /**
+         * KettlebellHistoryResponse
+         * @description Server-computed Kettlebell workout history and cumulative volume trends.
+         */
+        KettlebellHistoryResponse: {
+            /** Cumulative Volume */
+            cumulative_volume: number;
+            /** Cumulative Volume Kg */
+            cumulative_volume_kg: number;
+            /** Cumulative Volume Lb */
+            cumulative_volume_lb: number;
+            /**
+             * Display Unit
+             * @enum {string}
+             */
+            display_unit: "kg" | "lb";
+            /** Items */
+            items: components["schemas"]["KettlebellWorkoutSummaryResponse"][];
+            /** Total Reps */
+            total_reps: number;
+            /** Total Sessions */
+            total_sessions: number;
+            /** Total Sets */
+            total_sets: number;
+            /** Trend Points */
+            trend_points: components["schemas"]["VolumeTrendPointResponse"][];
+        };
+        /**
+         * KettlebellWorkoutSummaryResponse
+         * @description Structured summary of a completed immutable Kettlebell workout session.
+         */
+        KettlebellWorkoutSummaryResponse: {
+            /**
+             * Display Unit
+             * @enum {string}
+             */
+            display_unit: "kg" | "lb";
+            /** Display Volume */
+            display_volume: number;
+            /** Exercises */
+            exercises: components["schemas"]["WorkoutExerciseResponse"][];
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Logged At
+             * Format: date-time
+             */
+            logged_at: string;
+            /** Notes */
+            notes: string | null;
+            /** Routine Id */
+            routine_id: string | null;
+            /** Routine Name */
+            routine_name: string;
+            /** Session Id */
+            session_id: string;
+            /** Total Reps */
+            total_reps: number;
+            /** Total Sets */
+            total_sets: number;
+            /** Total Volume Kg */
+            total_volume_kg: number;
+            /** Total Volume Lb */
+            total_volume_lb: number;
+        };
+        /**
+         * PreviousExercisePerformanceResponse
+         * @description Previous performance snapshot for an exercise to guide progressive overload.
+         */
+        PreviousExercisePerformanceResponse: {
+            /** Name */
+            name: string;
+            /** Routine Exercise Id */
+            routine_exercise_id: string | null;
+            /** Sets */
+            sets: components["schemas"]["PreviousSetPerformanceResponse"][];
+            /** Total Reps */
+            total_reps: number;
+            /** Total Volume Kg */
+            total_volume_kg: number;
+            /** Total Volume Lb */
+            total_volume_lb: number;
+        };
+        /**
+         * PreviousSetPerformanceResponse
+         * @description Single performed set from the most recent completed session for a Routine.
+         */
+        PreviousSetPerformanceResponse: {
+            /** Reps */
+            reps: number;
+            /** Set Number */
+            set_number: number;
+            /** Weight */
+            weight: number;
+            /**
+             * Weight Unit
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+        };
+        /**
+         * PreviousWorkoutSummaryResponse
+         * @description Most recent completed workout summary attached to GET /api/v1/routines/{id}.
+         */
+        PreviousWorkoutSummaryResponse: {
+            /** Exercises */
+            exercises: components["schemas"]["PreviousExercisePerformanceResponse"][];
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Logged At
+             * Format: date-time
+             */
+            logged_at: string;
+            /** Routine Name */
+            routine_name: string;
+            /** Session Id */
+            session_id: string;
+            /** Total Volume Kg */
+            total_volume_kg: number;
+            /** Total Volume Lb */
+            total_volume_lb: number;
+        };
+        /**
+         * RoutineCreate
+         * @description Request payload for creating a reusable Kettlebell Routine.
+         */
+        RoutineCreate: {
+            /**
+             * Default Weight Unit
+             * @default kg
+             * @enum {string}
+             */
+            default_weight_unit: "kg" | "lb";
+            /** Description */
+            description?: string | null;
+            /** Exercises */
+            exercises: components["schemas"]["RoutineExerciseInput"][];
+            /** Habit Id */
+            habit_id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * RoutineDetailResponse
+         * @description Detailed Routine response enriched with server-derived previous session performance.
+         */
+        RoutineDetailResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Default Weight Unit
+             * @enum {string}
+             */
+            default_weight_unit: "kg" | "lb";
+            /** Description */
+            description: string | null;
+            /** Exercises */
+            exercises: components["schemas"]["RoutineExerciseResponse"][];
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /** Id */
+            id: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Last Completed Date */
+            last_completed_date: string | null;
+            /** Name */
+            name: string;
+            previous_session: components["schemas"]["PreviousWorkoutSummaryResponse"] | null;
+            /** Total Completions */
+            total_completions: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * RoutineExerciseInput
+         * @description Target exercise definition inside a Kettlebell Routine create/update request.
+         */
+        RoutineExerciseInput: {
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Target Reps */
+            target_reps: number;
+            /** Target Sets */
+            target_sets: number;
+            /** Target Weight */
+            target_weight: number;
+            /**
+             * Weight Unit
+             * @default kg
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+        };
+        /**
+         * RoutineExerciseResponse
+         * @description Public representation of an ordered exercise in a Kettlebell Routine.
+         */
+        RoutineExerciseResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string | null;
+            /** Position */
+            position: number;
+            /** Target Reps */
+            target_reps: number;
+            /** Target Sets */
+            target_sets: number;
+            /** Target Weight */
+            target_weight: number;
+            /**
+             * Weight Unit
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+        };
+        /**
+         * RoutineListResponse
+         * @description Collection response for GET /api/v1/routines.
+         */
+        RoutineListResponse: {
+            /** Items */
+            items: components["schemas"]["RoutineResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * RoutineResponse
+         * @description Public representation of a Kettlebell Routine template.
+         */
+        RoutineResponse: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Default Weight Unit
+             * @enum {string}
+             */
+            default_weight_unit: "kg" | "lb";
+            /** Description */
+            description: string | null;
+            /** Exercises */
+            exercises: components["schemas"]["RoutineExerciseResponse"][];
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /** Id */
+            id: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Last Completed Date */
+            last_completed_date: string | null;
+            /** Name */
+            name: string;
+            /** Total Completions */
+            total_completions: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * RoutineSessionCreate
+         * @description Append-only request payload for completing a guided Kettlebell Routine workout.
+         */
+        RoutineSessionCreate: {
+            /** Exercises */
+            exercises: components["schemas"]["WorkoutExerciseCreate"][];
+            /** Local Date */
+            local_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * RoutineSessionCreatedResponse
+         * @description Response returned after persisting an immutable Kettlebell workout Session/Log.
+         */
+        RoutineSessionCreatedResponse: {
+            session: components["schemas"]["SessionLogResponse"];
+            streak: components["schemas"]["StreakSummaryResponse"];
+            workout: components["schemas"]["KettlebellWorkoutSummaryResponse"];
+        };
+        /**
+         * RoutineUpdate
+         * @description Partial update payload for modifying a Routine template and/or exercise list.
+         */
+        RoutineUpdate: {
+            /** Default Weight Unit */
+            default_weight_unit?: ("kg" | "lb") | null;
+            /** Description */
+            description?: string | null;
+            /** Exercises */
+            exercises?: components["schemas"]["RoutineExerciseInput"][] | null;
+            /** Name */
+            name?: string | null;
+        };
+        /**
          * SessionLogCreate
          * @description Append-only request payload for recording a new immutable Session/Log.
          */
@@ -468,6 +920,104 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * VolumeTrendPointResponse
+         * @description Chronological workout data point with session and running cumulative volume.
+         */
+        VolumeTrendPointResponse: {
+            /** Cumulative Volume */
+            cumulative_volume: number;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Routine Id */
+            routine_id: string | null;
+            /** Routine Name */
+            routine_name: string;
+            /** Session Id */
+            session_id: string;
+            /** Session Volume */
+            session_volume: number;
+            /** Total Reps */
+            total_reps: number;
+            /** Total Sets */
+            total_sets: number;
+        };
+        /**
+         * WorkoutExerciseCreate
+         * @description Performed exercise with one or more completed sets.
+         */
+        WorkoutExerciseCreate: {
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string | null;
+            /** Routine Exercise Id */
+            routine_exercise_id?: string | null;
+            /** Sets */
+            sets: components["schemas"]["WorkoutSetCreate"][];
+        };
+        /**
+         * WorkoutExerciseResponse
+         * @description Normalized performed exercise summary.
+         */
+        WorkoutExerciseResponse: {
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string | null;
+            /** Routine Exercise Id */
+            routine_exercise_id: string | null;
+            /** Sets */
+            sets: components["schemas"]["WorkoutSetResponse"][];
+            /** Total Reps */
+            total_reps: number;
+            /** Total Sets */
+            total_sets: number;
+            /** Total Volume Kg */
+            total_volume_kg: number;
+            /** Total Volume Lb */
+            total_volume_lb: number;
+        };
+        /**
+         * WorkoutSetCreate
+         * @description Single performed set logged during a guided Kettlebell workout.
+         */
+        WorkoutSetCreate: {
+            /** Reps */
+            reps: number;
+            /** Weight */
+            weight: number;
+            /**
+             * Weight Unit
+             * @default kg
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+        };
+        /**
+         * WorkoutSetResponse
+         * @description Normalized performed set metrics in kg and lb.
+         */
+        WorkoutSetResponse: {
+            /** Reps */
+            reps: number;
+            /** Set Number */
+            set_number: number;
+            /** Volume Kg */
+            volume_kg: number;
+            /** Volume Lb */
+            volume_lb: number;
+            /** Weight */
+            weight: number;
+            /**
+             * Weight Unit
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
         };
     };
     responses: never;
@@ -811,6 +1361,272 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_kettlebell_history_api_v1_kettlebell_history_get: {
+        parameters: {
+            query?: {
+                routine_id?: string | null;
+                habit_id?: string | null;
+                from_date?: string | null;
+                to_date?: string | null;
+                display_unit?: "kg" | "lb";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KettlebellHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_routines_api_v1_routines_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+                habit_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_routine_api_v1_routines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_routine_api_v1_routines__routine_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_routine_api_v1_routines__routine_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_routine_api_v1_routines__routine_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_routine_api_v1_routines__routine_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_routine_session_api_v1_routines__routine_id__sessions_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                routine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineSessionCreatedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
