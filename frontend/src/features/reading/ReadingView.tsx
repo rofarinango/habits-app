@@ -3,6 +3,7 @@ import {
   Archive,
   BookCheck,
   BookOpen,
+  CheckCircle2,
   History,
   Pencil,
   Play,
@@ -11,7 +12,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useId, useState } from "react";
-import type { Book, BookStatus } from "../../api/client";
+import type { Book, BookStatus, ReadingSessionCreatedResponse } from "../../api/client";
 import {
   useArchiveBookMutation,
   useBooksQuery,
@@ -30,6 +31,8 @@ import {
   CardTitle,
 } from "../../components/ui/card";
 import { BookFormDialog } from "./BookFormDialog";
+import { LogReadingDialog } from "./LogReadingDialog";
+import { ReadingHistoryPanel } from "./ReadingHistoryPanel";
 
 export interface ReadingViewProps {
   asOfDate: string;
@@ -83,6 +86,8 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
   const [includeArchived, setIncludeArchived] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
+  const [loggingBook, setLoggingBook] = useState<Book | null>(null);
+  const [recentFeedback, setRecentFeedback] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const booksQuery = useBooksQuery({
@@ -139,6 +144,15 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "Unable to restore book.");
     }
+  }
+
+  function handleReadingLogged(result: ReadingSessionCreatedResponse) {
+    const streakCount = result.streak.current_streak;
+    const dayLabel = streakCount === 1 ? "day" : "days";
+    const completionNote = result.book.status === "completed" ? " · Book completed!" : "";
+    setRecentFeedback(
+      `Logged ${result.book.title} · Current streak: ${streakCount} ${dayLabel}${completionNote}`,
+    );
   }
 
   return (
@@ -227,16 +241,19 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
       </Card>
 
       {subView === "history" ? (
-        <Card aria-label="Reading History">
-          <CardHeader>
-            <CardTitle className="text-base">Reading History</CardTitle>
-            <CardDescription>
-              Cumulative reading totals and immutable reading logs appear here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <ReadingHistoryPanel />
       ) : (
         <>
+          {recentFeedback !== null ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3.5 text-sm font-medium text-success"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{recentFeedback}</span>
+            </div>
+          ) : null}
           {readingHabitsQuery.isSuccess && !hasReadingHabits ? (
             <Card aria-label="Reading Habit Required">
               <CardHeader>
@@ -384,6 +401,17 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
                     </p>
 
                     <div className="flex flex-wrap gap-2">
+                      {!book.is_archived && book.status !== "completed" ? (
+                        <Button
+                          size="sm"
+                          onClick={() => setLoggingBook(book)}
+                          disabled={isMutating}
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>Log Reading</span>
+                        </Button>
+                      ) : null}
+
                       {!book.is_archived && book.status === "queue" ? (
                         <Button
                           size="sm"
@@ -476,6 +504,18 @@ export function ReadingView({ asOfDate, onNavigateToHabits }: ReadingViewProps) 
         open={formOpen}
         onOpenChange={setFormOpen}
         onNavigateToHabits={onNavigateToHabits}
+      />
+
+      <LogReadingDialog
+        book={loggingBook}
+        asOfDate={asOfDate}
+        open={loggingBook !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setLoggingBook(null);
+          }
+        }}
+        onLogged={handleReadingLogged}
       />
     </div>
   );

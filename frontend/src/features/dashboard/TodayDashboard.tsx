@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  BookOpen,
   CalendarCheck2,
   CheckCircle2,
   Flame,
@@ -8,7 +9,13 @@ import {
   Trophy,
 } from "lucide-react";
 import { useState } from "react";
-import type { DashboardHabitItem, Habit, SessionLogCreatedResponse } from "../../api/client";
+import type {
+  Book,
+  DashboardHabitItem,
+  Habit,
+  ReadingSessionCreatedResponse,
+  SessionLogCreatedResponse,
+} from "../../api/client";
 import { useDashboardQuery } from "../../api/queries";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -20,6 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { LogReadingDialog } from "../reading/LogReadingDialog";
 import { LogSessionDialog } from "./LogSessionDialog";
 
 export interface TodayDashboardProps {
@@ -44,6 +52,7 @@ function formatQuantity(value: number): string {
 export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardProps) {
   const dashboardQuery = useDashboardQuery(asOfDate);
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
+  const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [recentFeedback, setRecentFeedback] = useState<string | null>(null);
 
   function handleSessionLogged(habit: Habit, result: SessionLogCreatedResponse) {
@@ -53,6 +62,15 @@ export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardP
       `Logged ${habit.name} · Current streak: ${streakCount} ${unitLabel}${
         result.streak.completed_today ? " (completed today)" : ""
       }.`,
+    );
+  }
+
+  function handleReadingLogged(result: ReadingSessionCreatedResponse) {
+    const streakCount = result.streak.current_streak;
+    const unitLabel = streakCount === 1 ? "day" : "days";
+    const completionNote = result.book.status === "completed" ? " · Book completed!" : "";
+    setRecentFeedback(
+      `Logged ${result.book.title} · Current streak: ${streakCount} ${unitLabel}${completionNote}`,
     );
   }
 
@@ -242,6 +260,71 @@ export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardP
         </section>
       ) : null}
 
+      {dashboardQuery.isSuccess && dashboardQuery.data.active_books.length > 0 ? (
+        <section aria-label="Currently Reading" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Currently Reading</span>
+            </h2>
+            <Badge variant="secondary">{dashboardQuery.data.active_books.length} active</Badge>
+          </div>
+
+          {dashboardQuery.data.active_books.map((book) => (
+            <Card key={book.id}>
+              <CardHeader className="pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex flex-col gap-0.5">
+                    <CardTitle className="text-base">{book.title}</CardTitle>
+                    <CardDescription>
+                      by {book.author} · {book.habit_name}
+                    </CardDescription>
+                  </div>
+                  {book.progress.percent_complete !== null ? (
+                    <Badge variant="secondary">{book.progress.percent_complete}%</Badge>
+                  ) : null}
+                </div>
+              </CardHeader>
+
+              <CardContent className="flex flex-col gap-2 pb-3">
+                <p className="text-xs text-muted-foreground">
+                  {book.total_pages !== null
+                    ? `${book.progress.pages_read} / ${book.total_pages} pages`
+                    : `${book.progress.pages_read} pages`}
+                  {book.total_chapters !== null
+                    ? ` · ${book.progress.chapters_read} / ${book.total_chapters} chapters`
+                    : book.progress.chapters_read > 0
+                      ? ` · ${book.progress.chapters_read} chapters`
+                      : ""}
+                </p>
+                {book.progress.percent_complete !== null ? (
+                  <div
+                    className="h-2 w-full overflow-hidden rounded-full bg-muted"
+                    role="progressbar"
+                    aria-label={`${book.title} reading progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={book.progress.percent_complete}
+                  >
+                    <div
+                      className="h-full rounded-full bg-primary transition-all"
+                      style={{ width: `${Math.min(100, book.progress.percent_complete)}%` }}
+                    />
+                  </div>
+                ) : null}
+              </CardContent>
+
+              <CardFooter className="justify-end border-t border-border pt-3">
+                <Button onClick={() => setSelectedBook(book)} className="w-full sm:w-auto">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Log Reading</span>
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
+        </section>
+      ) : null}
+
       <LogSessionDialog
         habit={selectedHabit}
         asOfDate={asOfDate}
@@ -252,6 +335,18 @@ export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardP
           }
         }}
         onLogged={handleSessionLogged}
+      />
+
+      <LogReadingDialog
+        book={selectedBook}
+        asOfDate={asOfDate}
+        open={selectedBook !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setSelectedBook(null);
+          }
+        }}
+        onLogged={handleReadingLogged}
       />
     </div>
   );
