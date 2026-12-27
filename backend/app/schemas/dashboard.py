@@ -4,6 +4,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
+from app.schemas.book import BookResponse
 from app.schemas.habit import HabitResponse
 from app.schemas.session_log import SessionLogResponse
 
@@ -33,4 +34,5 @@ class DashboardResponse(BaseModel):
     as_of_date: date
     summary: DashboardSummary
     today_habits: list[DashboardHabitItem]
+    active_books: list[BookResponse]
     recent_sessions: list[SessionLogResponse]

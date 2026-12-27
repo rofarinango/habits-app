@@ -29,6 +29,12 @@ from app.schemas.kettlebell import (
     WorkoutSetCreate,
     WorkoutSetResponse,
 )
+from app.schemas.reading import (
+    ReadingHistoryResponse,
+    ReadingSessionCreate,
+    ReadingSessionCreatedResponse,
+    ReadingSessionSummaryResponse,
+)
 from app.schemas.routine import (
     PreviousExercisePerformanceResponse,
     PreviousSetPerformanceResponse,
@@ -71,6 +77,10 @@ __all__ = [
     "PreviousExercisePerformanceResponse",
     "PreviousSetPerformanceResponse",
     "PreviousWorkoutSummaryResponse",
+    "ReadingHistoryResponse",
+    "ReadingSessionCreate",
+    "ReadingSessionCreatedResponse",
+    "ReadingSessionSummaryResponse",
     "ReadingUnit",
     "RoutineCreate",
     "RoutineDetailResponse",
