@@ -1,3 +1,17 @@
+from app.services.achievement_engine import (
+    AchievementMetricsSnapshot,
+    EvaluatedAchievement,
+    compute_achievement_metrics,
+    evaluate_achievements,
+)
+from app.services.achievements_catalog import (
+    ACHIEVEMENT_CATALOG,
+    AchievementCategory,
+    AchievementDefinition,
+    AchievementDomain,
+    AchievementStatus,
+    AchievementUnit,
+)
 from app.services.kettlebell import (
     KETTLEBELL_WORKOUT_KIND,
     LB_TO_KG,
@@ -39,14 +53,22 @@ from app.services.streak import (
 )
 
 __all__ = [
+    "ACHIEVEMENT_CATALOG",
     "KETTLEBELL_WORKOUT_KIND",
     "LB_TO_KG",
     "READING_SESSION_KIND",
+    "AchievementCategory",
+    "AchievementDefinition",
+    "AchievementDomain",
+    "AchievementMetricsSnapshot",
+    "AchievementStatus",
+    "AchievementUnit",
     "BookProgressLike",
     "BookProgressSummary",
     "BookStatus",
     "ComputedWorkoutTotals",
     "DailyTotals",
+    "EvaluatedAchievement",
     "HabitScheduleLike",
     "PerformedExerciseInput",
     "PerformedSetInput",
@@ -60,12 +82,14 @@ __all__ = [
     "WeightUnit",
     "build_kettlebell_payload",
     "build_reading_payload",
+    "compute_achievement_metrics",
     "compute_book_progress",
     "compute_daily_totals",
     "compute_reading_summary",
     "compute_streak",
     "compute_volume_trends",
     "compute_workout_totals",
+    "evaluate_achievements",
     "extract_previous_workout",
     "from_kg",
     "is_date_qualified",
