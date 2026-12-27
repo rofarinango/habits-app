@@ -128,6 +128,21 @@ const createdResponse: RoutineSessionCreatedResponse = {
     total_sessions: 4,
     last_completed_date: "2026-12-26",
   },
+  newly_unlocked_achievements: [
+    {
+      key: "first_kettlebell_workout",
+      title: "Iron Debut",
+      description: "Complete your first guided Kettlebell workout.",
+      category: "milestone",
+      domain: "kettlebell",
+      status: "unlocked",
+      current_value: 1,
+      target_value: 1,
+      unit: "workouts",
+      percent_complete: 100,
+      unlocked_at: "2026-12-26T15:00:00Z",
+    },
+  ],
 };
 
 function renderGuidedSession(onExit = vi.fn(), onViewHistory = vi.fn()) {
@@ -231,6 +246,7 @@ describe("GuidedWorkoutSession", () => {
     expect(screen.getByText("775.75 kg")).toBeInTheDocument();
     expect(screen.getByText("1710.24 lb")).toBeInTheDocument();
     expect(screen.getByText("2d streak")).toBeInTheDocument();
+    expect(screen.getByText("Iron Debut")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /view workout history/i }));
     expect(onViewHistory).toHaveBeenCalledTimes(1);

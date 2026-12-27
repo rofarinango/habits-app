@@ -200,6 +200,21 @@ describe("TodayDashboard", () => {
         total_sessions: 13,
         last_completed_date: "2026-12-26",
       },
+      newly_unlocked_achievements: [
+        {
+          key: "first_session",
+          title: "First Step",
+          description: "Log your very first Habit session.",
+          category: "milestone",
+          domain: "any",
+          status: "unlocked",
+          current_value: 1,
+          target_value: 1,
+          unit: "sessions",
+          percent_complete: 100,
+          unlocked_at: "2026-12-26T13:30:00Z",
+        },
+      ],
     });
 
     renderDashboard();
@@ -228,8 +243,11 @@ describe("TodayDashboard", () => {
       });
     });
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      /logged daily reading · current streak: 4 days \(completed today\)/i,
+    expect(
+      await screen.findByText(/logged daily reading · current streak: 4 days/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Achievement Unlocked" })).toHaveTextContent(
+      "First Step",
     );
   });
 
@@ -316,6 +334,21 @@ describe("TodayDashboard", () => {
         total_sessions: 13,
         last_completed_date: "2026-12-26",
       },
+      newly_unlocked_achievements: [
+        {
+          key: "first_session",
+          title: "First Step",
+          description: "Log your very first Habit session.",
+          category: "milestone",
+          domain: "any",
+          status: "unlocked",
+          current_value: 1,
+          target_value: 1,
+          unit: "sessions",
+          percent_complete: 100,
+          unlocked_at: "2026-12-26T13:30:00Z",
+        },
+      ],
     });
 
     renderDashboard();
@@ -341,8 +374,11 @@ describe("TodayDashboard", () => {
         { as_of_date: "2026-12-26" },
       );
     });
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      /logged deep work · current streak: 4 days/i,
+    expect(
+      await screen.findByText(/logged deep work · current streak: 4 days/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Achievement Unlocked" })).toHaveTextContent(
+      "First Step",
     );
   });
 

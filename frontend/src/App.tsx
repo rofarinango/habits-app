@@ -163,11 +163,19 @@ export function App() {
         ) : null}
 
         {activeTab === "routines" ? (
-          <RoutinesView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+          <RoutinesView
+            asOfDate={asOfDate}
+            onNavigateToHabits={() => setActiveTab("habits")}
+            onNavigateToAchievements={() => setActiveTab("achievements")}
+          />
         ) : null}
 
         {activeTab === "reading" ? (
-          <ReadingView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+          <ReadingView
+            asOfDate={asOfDate}
+            onNavigateToHabits={() => setActiveTab("habits")}
+            onNavigateToAchievements={() => setActiveTab("achievements")}
+          />
         ) : null}
 
         {activeTab === "habits" ? <HabitsView asOfDate={asOfDate} /> : null}

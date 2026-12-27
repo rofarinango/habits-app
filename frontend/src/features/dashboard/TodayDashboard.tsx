@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type {
+  Achievement,
   Book,
   DashboardHabitItem,
   Habit,
@@ -27,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { AchievementUnlockBanner } from "../achievements/AchievementUnlockBanner";
 import { LogReadingDialog } from "../reading/LogReadingDialog";
 import { LogSessionDialog } from "./LogSessionDialog";
 
@@ -59,6 +61,7 @@ export function TodayDashboard({
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [recentFeedback, setRecentFeedback] = useState<string | null>(null);
+  const [newlyUnlocked, setNewlyUnlocked] = useState<Achievement[]>([]);
 
   function handleSessionLogged(habit: Habit, result: SessionLogCreatedResponse) {
     const streakCount = result.streak.current_streak;
@@ -68,6 +71,9 @@ export function TodayDashboard({
         result.streak.completed_today ? " (completed today)" : ""
       }.`,
     );
+    if (result.newly_unlocked_achievements && result.newly_unlocked_achievements.length > 0) {
+      setNewlyUnlocked(result.newly_unlocked_achievements);
+    }
   }
 
   function handleReadingLogged(result: ReadingSessionCreatedResponse) {
@@ -77,6 +83,9 @@ export function TodayDashboard({
     setRecentFeedback(
       `Logged ${result.book.title} · Current streak: ${streakCount} ${unitLabel}${completionNote}`,
     );
+    if (result.newly_unlocked_achievements && result.newly_unlocked_achievements.length > 0) {
+      setNewlyUnlocked(result.newly_unlocked_achievements);
+    }
   }
 
   return (
@@ -126,6 +135,14 @@ export function TodayDashboard({
           </CardContent>
         ) : null}
       </Card>
+
+      {newlyUnlocked.length > 0 ? (
+        <AchievementUnlockBanner
+          achievements={newlyUnlocked}
+          onDismiss={() => setNewlyUnlocked([])}
+          onViewAchievements={onNavigateToAchievements}
+        />
+      ) : null}
 
       {recentFeedback !== null ? (
         <div
