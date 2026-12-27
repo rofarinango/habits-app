@@ -2,30 +2,42 @@ import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import {
   ApiError,
+  archiveBook,
   archiveHabit,
   archiveRoutine,
+  type Book,
   completeRoutineSession,
   createApiClient,
+  createBook,
   createHabit,
   createRoutine,
   type DashboardResponse,
+  fetchBook,
+  fetchBooks,
   fetchDashboard,
   fetchHabits,
   fetchHealth,
   fetchKettlebellHistory,
+  fetchReadingHistory,
   fetchRoutine,
   fetchRoutines,
   fetchSessions,
   type Habit,
   type HealthResponse,
   type KettlebellHistoryResponse,
+  logReadingSession,
   logSession,
+  type ReadingHistoryResponse,
+  type ReadingSessionCreatedResponse,
   type RoutineDetail,
   type RoutineSessionCreatedResponse,
   resolveApiBaseUrl,
+  restoreBook,
   restoreHabit,
   restoreRoutine,
   type SessionLogCreatedResponse,
+  updateBook,
+  updateBookStatus,
   updateHabit,
   updateRoutine,
 } from "../api/client";
@@ -147,6 +159,7 @@ describe("API client", () => {
         completed_today_count: 1,
       },
       today_habits: [],
+      active_books: [],
       recent_sessions: [],
     };
 
@@ -299,6 +312,8 @@ describe("API client", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.sessionsAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.routinesAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.kettlebellHistoryAll });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.booksAll });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.readingHistoryAll });
   });
 
   it("invokes all Routine and Kettlebell API helpers with serialized params and typed responses", async () => {
@@ -527,6 +542,165 @@ describe("API client", () => {
       name: "ApiError",
       status: 422,
       message: "List should have at least 1 item",
+    });
+  });
+
+  it("invokes all Book and Reading API helpers with serialized params and typed responses", async () => {
+    const sampleBook: Book = {
+      id: "book-1",
+      habit_id: "habit-read",
+      habit_name: "Daily Reading",
+      title: "Deep Work",
+      author: "Cal Newport",
+      status: "currently_reading",
+      total_pages: 300,
+      total_chapters: 10,
+      notes: null,
+      started_at: "2026-12-26T08:00:00Z",
+      completed_at: null,
+      is_archived: false,
+      created_at: "2026-12-26T08:00:00Z",
+      updated_at: "2026-12-26T08:00:00Z",
+      progress: {
+        pages_read: 45,
+        chapters_read: 0,
+        sessions_count: 1,
+        last_read_date: "2026-12-26",
+        percent_complete: 15,
+      },
+    };
+
+    const createdReading: ReadingSessionCreatedResponse = {
+      session: {
+        id: "sess-read-1",
+        habit_id: "habit-read",
+        habit_name: "Daily Reading",
+        habit_domain: "reading",
+        habit_is_archived: false,
+        logged_at: "2026-12-26T20:00:00Z",
+        local_date: "2026-12-26",
+        quantity: 45,
+        unit: "pages",
+        notes: "Great focus",
+        payload_json: { kind: "reading_session", book_id: "book-1" },
+      },
+      book: sampleBook,
+      streak: sampleHabit.streak,
+    };
+
+    const sampleHistory: ReadingHistoryResponse = {
+      total_sessions: 1,
+      total_pages_read: 45,
+      total_chapters_read: 0,
+      books_completed: 0,
+      books_currently_reading: 1,
+      books_in_queue: 0,
+      items: [
+        {
+          session_id: "sess-read-1",
+          habit_id: "habit-read",
+          habit_name: "Daily Reading",
+          book_id: "book-1",
+          book_title: "Deep Work",
+          book_author: "Cal Newport",
+          unit: "pages",
+          quantity: 45,
+          mark_completed: false,
+          local_date: "2026-12-26",
+          logged_at: "2026-12-26T20:00:00Z",
+          notes: "Great focus",
+        },
+      ],
+    };
+
+    const calls: string[] = [];
+    const mockFetch = vi.fn<typeof fetch>(async (input) => {
+      const request = input instanceof Request ? input : new Request(input);
+      calls.push(`${request.method} ${request.url}`);
+
+      if (request.url.includes("/api/v1/reading/history")) {
+        return jsonResponse(sampleHistory, 200);
+      }
+      if (request.url.includes("/api/v1/books/book-1/sessions")) {
+        return jsonResponse(createdReading, 201);
+      }
+      if (request.method === "GET" && request.url.includes("/api/v1/books?")) {
+        return jsonResponse({ items: [sampleBook], total: 1 }, 200);
+      }
+      if (request.method === "POST" && request.url.endsWith("/api/v1/books")) {
+        return jsonResponse(sampleBook, 201);
+      }
+      return jsonResponse(sampleBook, 200);
+    });
+
+    const client = createApiClient({ baseUrl: "http://localhost:8000", fetch: mockFetch });
+
+    const list = await fetchBooks(
+      { status: "currently_reading", include_archived: true, habit_id: "habit-read" },
+      client,
+    );
+    expect(list.total).toBe(1);
+
+    const detail = await fetchBook("book-1", client);
+    expect(detail.title).toBe("Deep Work");
+
+    const created = await createBook(
+      {
+        habit_id: "habit-read",
+        title: "Deep Work",
+        author: "Cal Newport",
+        status: "queue",
+        total_pages: 300,
+      },
+      client,
+    );
+    expect(created.id).toBe("book-1");
+
+    await updateBook("book-1", { title: "Deep Work (Revised)" }, client);
+    await updateBookStatus("book-1", { status: "completed" }, client);
+    await archiveBook("book-1", client);
+    await restoreBook("book-1", client);
+
+    const logged = await logReadingSession(
+      "book-1",
+      { quantity: 45, unit: "pages", local_date: "2026-12-26", mark_completed: false },
+      { as_of_date: "2026-12-26" },
+      client,
+    );
+    expect(logged.book.progress.pages_read).toBe(45);
+
+    const history = await fetchReadingHistory({ book_id: "book-1", limit: 20 }, client);
+    expect(history.total_pages_read).toBe(45);
+
+    expect(calls).toEqual([
+      "GET http://localhost:8000/api/v1/books?status=currently_reading&include_archived=true&habit_id=habit-read",
+      "GET http://localhost:8000/api/v1/books/book-1",
+      "POST http://localhost:8000/api/v1/books",
+      "PATCH http://localhost:8000/api/v1/books/book-1",
+      "POST http://localhost:8000/api/v1/books/book-1/status",
+      "POST http://localhost:8000/api/v1/books/book-1/archive",
+      "POST http://localhost:8000/api/v1/books/book-1/restore",
+      "POST http://localhost:8000/api/v1/books/book-1/sessions?as_of_date=2026-12-26",
+      "GET http://localhost:8000/api/v1/reading/history?book_id=book-1&limit=20",
+    ]);
+
+    const conflictClient = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async () =>
+        jsonResponse({ detail: "Cannot log a reading session for completed book 'book-1'." }, 409),
+      ),
+    });
+    await expect(
+      logReadingSession(
+        "book-1",
+        { quantity: 10, unit: "pages", mark_completed: false },
+        undefined,
+        conflictClient,
+      ),
+    ).rejects.toMatchObject({
+      name: "ApiError",
+      status: 409,
+      message: "Cannot log a reading session for completed book 'book-1'.",
     });
   });
 });

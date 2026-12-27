@@ -38,6 +38,7 @@ const emptyDashboard: DashboardResponse = {
     completed_today_count: 0,
   },
   today_habits: [],
+  active_books: [],
   recent_sessions: [],
 };
 

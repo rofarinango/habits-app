@@ -1,31 +1,46 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getLocalIsoDate } from "../lib/date";
 import {
+  archiveBook,
   archiveHabit,
   archiveRoutine,
+  type BookCreate,
+  type BookStatusUpdate,
+  type BookUpdate,
   completeRoutineSession,
+  createBook,
   createHabit,
   createRoutine,
+  type FetchBooksParams,
   type FetchHabitsParams,
   type FetchKettlebellHistoryParams,
+  type FetchReadingHistoryParams,
   type FetchRoutinesParams,
   type FetchSessionsParams,
+  fetchBook,
+  fetchBooks,
   fetchDashboard,
   fetchHabits,
   fetchHealth,
   fetchKettlebellHistory,
+  fetchReadingHistory,
   fetchRoutine,
   fetchRoutines,
   fetchSessions,
   type HabitCreate,
   type HabitUpdate,
+  logReadingSession,
   logSession,
+  type ReadingSessionCreate,
   type RoutineCreate,
   type RoutineSessionCreate,
   type RoutineUpdate,
+  restoreBook,
   restoreHabit,
   restoreRoutine,
   type SessionLogCreate,
+  updateBook,
+  updateBookStatus,
   updateHabit,
   updateRoutine,
 } from "./client";
@@ -44,6 +59,11 @@ export const queryKeys = {
   kettlebellHistoryAll: ["kettlebellHistory"] as const,
   kettlebellHistory: (params: FetchKettlebellHistoryParams) =>
     ["kettlebellHistory", params] as const,
+  booksAll: ["books"] as const,
+  books: (params: FetchBooksParams) => ["books", params] as const,
+  book: (bookId: string) => ["books", "detail", bookId] as const,
+  readingHistoryAll: ["readingHistory"] as const,
+  readingHistory: (params: FetchReadingHistoryParams) => ["readingHistory", params] as const,
 };
 
 export async function invalidateHabitDomainQueries(queryClient: QueryClient): Promise<void> {
@@ -53,6 +73,8 @@ export async function invalidateHabitDomainQueries(queryClient: QueryClient): Pr
     queryClient.invalidateQueries({ queryKey: queryKeys.sessionsAll }),
     queryClient.invalidateQueries({ queryKey: queryKeys.routinesAll }),
     queryClient.invalidateQueries({ queryKey: queryKeys.kettlebellHistoryAll }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.booksAll }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.readingHistoryAll }),
   ]);
 }
 
@@ -122,6 +144,40 @@ export function useKettlebellHistoryQuery(params?: FetchKettlebellHistoryParams)
   return useQuery({
     queryKey: queryKeys.kettlebellHistory(effectiveParams),
     queryFn: () => fetchKettlebellHistory(effectiveParams),
+  });
+}
+
+export function useBooksQuery(params?: FetchBooksParams) {
+  const effectiveParams: FetchBooksParams = {
+    include_archived: params?.include_archived ?? false,
+    ...(params?.status ? { status: params.status } : {}),
+    ...(params?.habit_id ? { habit_id: params.habit_id } : {}),
+  };
+  return useQuery({
+    queryKey: queryKeys.books(effectiveParams),
+    queryFn: () => fetchBooks(effectiveParams),
+  });
+}
+
+export function useBookQuery(bookId: string | null | undefined) {
+  return useQuery({
+    queryKey: queryKeys.book(bookId ?? ""),
+    queryFn: () => fetchBook(bookId as string),
+    enabled: Boolean(bookId),
+  });
+}
+
+export function useReadingHistoryQuery(params?: FetchReadingHistoryParams) {
+  const effectiveParams: FetchReadingHistoryParams = {
+    ...(params?.book_id ? { book_id: params.book_id } : {}),
+    ...(params?.habit_id ? { habit_id: params.habit_id } : {}),
+    ...(params?.from_date ? { from_date: params.from_date } : {}),
+    ...(params?.to_date ? { to_date: params.to_date } : {}),
+    ...(params?.limit !== undefined ? { limit: params.limit } : {}),
+  };
+  return useQuery({
+    queryKey: queryKeys.readingHistory(effectiveParams),
+    queryFn: () => fetchReadingHistory(effectiveParams),
   });
 }
 
@@ -205,6 +261,57 @@ export function useCompleteRoutineSessionMutation(asOfDate: string = getLocalIso
   return useMutation({
     mutationFn: ({ routineId, body }: { routineId: string; body: RoutineSessionCreate }) =>
       completeRoutineSession(routineId, body, { as_of_date: asOfDate }),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useCreateBookMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: BookCreate) => createBook(body),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useUpdateBookMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bookId, body }: { bookId: string; body: BookUpdate }) =>
+      updateBook(bookId, body),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useUpdateBookStatusMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bookId, body }: { bookId: string; body: BookStatusUpdate }) =>
+      updateBookStatus(bookId, body),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useArchiveBookMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bookId: string) => archiveBook(bookId),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useRestoreBookMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bookId: string) => restoreBook(bookId),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useLogReadingSessionMutation(asOfDate: string = getLocalIsoDate()) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bookId, body }: { bookId: string; body: ReadingSessionCreate }) =>
+      logReadingSession(bookId, body, { as_of_date: asOfDate }),
     onSuccess: () => invalidateHabitDomainQueries(queryClient),
   });
 }

@@ -45,6 +45,19 @@ export type RoutineSessionCreatedResponse = components["schemas"]["RoutineSessio
 export type VolumeTrendPoint = components["schemas"]["VolumeTrendPointResponse"];
 export type KettlebellHistoryResponse = components["schemas"]["KettlebellHistoryResponse"];
 
+export type BookStatus = components["schemas"]["BookResponse"]["status"];
+export type ReadingUnit = components["schemas"]["ReadingSessionCreate"]["unit"];
+export type BookProgress = components["schemas"]["BookProgressResponse"];
+export type BookCreate = components["schemas"]["BookCreate"];
+export type BookUpdate = components["schemas"]["BookUpdate"];
+export type BookStatusUpdate = components["schemas"]["BookStatusUpdate"];
+export type Book = components["schemas"]["BookResponse"];
+export type BookListResponse = components["schemas"]["BookListResponse"];
+export type ReadingSessionCreate = components["schemas"]["ReadingSessionCreate"];
+export type ReadingSessionSummary = components["schemas"]["ReadingSessionSummaryResponse"];
+export type ReadingSessionCreatedResponse = components["schemas"]["ReadingSessionCreatedResponse"];
+export type ReadingHistoryResponse = components["schemas"]["ReadingHistoryResponse"];
+
 export interface FetchDashboardParams {
   as_of_date?: string;
 }
@@ -74,6 +87,20 @@ export interface FetchKettlebellHistoryParams {
   from_date?: string;
   to_date?: string;
   display_unit?: WeightUnit;
+  limit?: number;
+}
+
+export interface FetchBooksParams {
+  status?: BookStatus;
+  habit_id?: string;
+  include_archived?: boolean;
+}
+
+export interface FetchReadingHistoryParams {
+  book_id?: string;
+  habit_id?: string;
+  from_date?: string;
+  to_date?: string;
   limit?: number;
 }
 
@@ -350,4 +377,102 @@ export async function fetchKettlebellHistory(
     params: params ? { query: params } : undefined,
   });
   return assertOk(result, "Fetch kettlebell history");
+}
+
+export async function fetchBooks(
+  params?: FetchBooksParams,
+  client: ApiClient = apiClient,
+): Promise<BookListResponse> {
+  const result = await client.GET("/api/v1/books", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch books");
+}
+
+export async function fetchBook(bookId: string, client: ApiClient = apiClient): Promise<Book> {
+  const result = await client.GET("/api/v1/books/{book_id}", {
+    params: {
+      path: { book_id: bookId },
+    },
+  });
+  return assertOk(result, "Fetch book");
+}
+
+export async function createBook(body: BookCreate, client: ApiClient = apiClient): Promise<Book> {
+  const result = await client.POST("/api/v1/books", {
+    body,
+  });
+  return assertOk(result, "Create book");
+}
+
+export async function updateBook(
+  bookId: string,
+  body: BookUpdate,
+  client: ApiClient = apiClient,
+): Promise<Book> {
+  const result = await client.PATCH("/api/v1/books/{book_id}", {
+    params: {
+      path: { book_id: bookId },
+    },
+    body,
+  });
+  return assertOk(result, "Update book");
+}
+
+export async function updateBookStatus(
+  bookId: string,
+  body: BookStatusUpdate,
+  client: ApiClient = apiClient,
+): Promise<Book> {
+  const result = await client.POST("/api/v1/books/{book_id}/status", {
+    params: {
+      path: { book_id: bookId },
+    },
+    body,
+  });
+  return assertOk(result, "Update book status");
+}
+
+export async function archiveBook(bookId: string, client: ApiClient = apiClient): Promise<Book> {
+  const result = await client.POST("/api/v1/books/{book_id}/archive", {
+    params: {
+      path: { book_id: bookId },
+    },
+  });
+  return assertOk(result, "Archive book");
+}
+
+export async function restoreBook(bookId: string, client: ApiClient = apiClient): Promise<Book> {
+  const result = await client.POST("/api/v1/books/{book_id}/restore", {
+    params: {
+      path: { book_id: bookId },
+    },
+  });
+  return assertOk(result, "Restore book");
+}
+
+export async function logReadingSession(
+  bookId: string,
+  body: ReadingSessionCreate,
+  params?: FetchDashboardParams,
+  client: ApiClient = apiClient,
+): Promise<ReadingSessionCreatedResponse> {
+  const result = await client.POST("/api/v1/books/{book_id}/sessions", {
+    params: {
+      path: { book_id: bookId },
+      query: params,
+    },
+    body,
+  });
+  return assertOk(result, "Log reading session");
+}
+
+export async function fetchReadingHistory(
+  params?: FetchReadingHistoryParams,
+  client: ApiClient = apiClient,
+): Promise<ReadingHistoryResponse> {
+  const result = await client.GET("/api/v1/reading/history", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch reading history");
 }

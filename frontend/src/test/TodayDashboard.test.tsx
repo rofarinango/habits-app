@@ -88,6 +88,7 @@ const populatedDashboard: DashboardResponse = {
       latest_session: null,
     },
   ],
+  active_books: [],
   recent_sessions: [],
 };
 
@@ -133,6 +134,7 @@ describe("TodayDashboard", () => {
         completed_today_count: 0,
       },
       today_habits: [],
+      active_books: [],
       recent_sessions: [],
     });
 
