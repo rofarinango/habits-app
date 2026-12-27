@@ -112,7 +112,7 @@ const populatedDashboard: DashboardResponse = {
   recent_sessions: [],
 };
 
-function renderDashboard(onNavigateToHabits = vi.fn()) {
+function renderDashboard(onNavigateToHabits = vi.fn(), onNavigateToAchievements = vi.fn()) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -122,9 +122,14 @@ function renderDashboard(onNavigateToHabits = vi.fn()) {
 
   return {
     onNavigateToHabits,
+    onNavigateToAchievements,
     ...render(
       <QueryClientProvider client={queryClient}>
-        <TodayDashboard asOfDate="2026-12-26" onNavigateToHabits={onNavigateToHabits} />
+        <TodayDashboard
+          asOfDate="2026-12-26"
+          onNavigateToHabits={onNavigateToHabits}
+          onNavigateToAchievements={onNavigateToAchievements}
+        />
       </QueryClientProvider>,
     ),
   };
@@ -339,5 +344,38 @@ describe("TodayDashboard", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(
       /logged deep work · current streak: 4 days/i,
     );
+  });
+
+  it("renders Achievements summary card and triggers navigation to Achievements catalog", async () => {
+    const user = userEvent.setup();
+    mockFetchDashboard.mockResolvedValue({
+      ...populatedDashboard,
+      achievements_summary: {
+        total_count: 14,
+        unlocked_count: 2,
+        recent_unlocks: [
+          {
+            key: "first_session",
+            title: "First Step",
+            description: "Log your very first Habit session.",
+            category: "milestone",
+            domain: "any",
+            status: "unlocked",
+            current_value: 2,
+            target_value: 1,
+            unit: "sessions",
+            percent_complete: 100,
+            unlocked_at: "2026-12-26T12:00:00Z",
+          },
+        ],
+      },
+    });
+
+    const { onNavigateToAchievements } = renderDashboard();
+
+    expect(await screen.findByText("2 of 14 unlocked")).toBeInTheDocument();
+    expect(screen.getByText("First Step")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /view achievements/i }));
+    expect(onNavigateToAchievements).toHaveBeenCalledTimes(1);
   });
 });

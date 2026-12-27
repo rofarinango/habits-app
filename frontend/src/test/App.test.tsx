@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import {
+  type AchievementListResponse,
   ApiError,
   type BookListResponse,
   type DashboardResponse,
@@ -19,6 +20,7 @@ const mockFetchHabits = vi.fn<() => Promise<HabitListResponse>>();
 const mockFetchRoutines = vi.fn<() => Promise<RoutineListResponse>>();
 const mockFetchBooks = vi.fn<() => Promise<BookListResponse>>();
 const mockFetchSessions = vi.fn<() => Promise<SessionLogListResponse>>();
+const mockFetchAchievements = vi.fn<() => Promise<AchievementListResponse>>();
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -30,6 +32,7 @@ vi.mock("../api/client", async (importOriginal) => {
     fetchRoutines: () => mockFetchRoutines(),
     fetchBooks: () => mockFetchBooks(),
     fetchSessions: () => mockFetchSessions(),
+    fetchAchievements: () => mockFetchAchievements(),
   };
 });
 
@@ -74,11 +77,20 @@ describe("App shell", () => {
     mockFetchRoutines.mockReset();
     mockFetchBooks.mockReset();
     mockFetchSessions.mockReset();
+    mockFetchAchievements.mockReset();
     mockFetchDashboard.mockResolvedValue(emptyDashboard);
     mockFetchHabits.mockResolvedValue({ items: [], total: 0 });
     mockFetchRoutines.mockResolvedValue({ items: [], total: 0 });
     mockFetchBooks.mockResolvedValue({ items: [], total: 0 });
     mockFetchSessions.mockResolvedValue({ items: [], total: 0 });
+    mockFetchAchievements.mockResolvedValue({
+      display_unit: "kg",
+      total_count: 14,
+      unlocked_count: 2,
+      in_progress_count: 1,
+      locked_count: 11,
+      items: [],
+    });
   });
 
   it("renders a loading state while the health check is pending", () => {
@@ -123,6 +135,9 @@ describe("App shell", () => {
 
     await user.click(within(primaryNav).getByRole("button", { name: "History" }));
     expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Achievements" }));
+    expect(screen.getByRole("heading", { name: "Achievements" })).toBeInTheDocument();
 
     await user.click(within(primaryNav).getByRole("button", { name: "Today" }));
     expect(await screen.findByRole("heading", { name: "Today" })).toBeInTheDocument();

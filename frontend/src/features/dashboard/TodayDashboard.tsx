@@ -33,6 +33,7 @@ import { LogSessionDialog } from "./LogSessionDialog";
 export interface TodayDashboardProps {
   asOfDate: string;
   onNavigateToHabits: () => void;
+  onNavigateToAchievements?: () => void;
 }
 
 function formatDomainLabel(domain: Habit["domain"]): string {
@@ -49,7 +50,11 @@ function formatQuantity(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1).replace(/\.0$/, "");
 }
 
-export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardProps) {
+export function TodayDashboard({
+  asOfDate,
+  onNavigateToHabits,
+  onNavigateToAchievements,
+}: TodayDashboardProps) {
   const dashboardQuery = useDashboardQuery(asOfDate);
   const [selectedHabit, setSelectedHabit] = useState<Habit | null>(null);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
@@ -323,6 +328,40 @@ export function TodayDashboard({ asOfDate, onNavigateToHabits }: TodayDashboardP
             </Card>
           ))}
         </section>
+      ) : null}
+
+      {dashboardQuery.isSuccess ? (
+        <Card aria-label="Achievements Summary">
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-col gap-0.5">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Trophy className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Achievements</span>
+                </CardTitle>
+                <CardDescription>
+                  {dashboardQuery.data.achievements_summary.unlocked_count} of{" "}
+                  {dashboardQuery.data.achievements_summary.total_count} unlocked
+                </CardDescription>
+              </div>
+              {onNavigateToAchievements ? (
+                <Button variant="outline" size="sm" onClick={onNavigateToAchievements}>
+                  <span>View Achievements</span>
+                </Button>
+              ) : null}
+            </div>
+          </CardHeader>
+          {dashboardQuery.data.achievements_summary.recent_unlocks.length > 0 ? (
+            <CardContent className="flex flex-wrap gap-1.5 pt-0">
+              {dashboardQuery.data.achievements_summary.recent_unlocks.map((badge) => (
+                <Badge key={badge.key} variant="success">
+                  <Trophy className="h-3 w-3" aria-hidden="true" />
+                  <span>{badge.title}</span>
+                </Badge>
+              ))}
+            </CardContent>
+          ) : null}
+        </Card>
       ) : null}
 
       <LogSessionDialog
