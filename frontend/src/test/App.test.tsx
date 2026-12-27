@@ -8,12 +8,14 @@ import {
   type DashboardResponse,
   type HabitListResponse,
   type HealthResponse,
+  type RoutineListResponse,
   type SessionLogListResponse,
 } from "../api/client";
 
 const mockFetchHealth = vi.fn<() => Promise<HealthResponse>>();
 const mockFetchDashboard = vi.fn<() => Promise<DashboardResponse>>();
 const mockFetchHabits = vi.fn<() => Promise<HabitListResponse>>();
+const mockFetchRoutines = vi.fn<() => Promise<RoutineListResponse>>();
 const mockFetchSessions = vi.fn<() => Promise<SessionLogListResponse>>();
 
 vi.mock("../api/client", async (importOriginal) => {
@@ -23,6 +25,7 @@ vi.mock("../api/client", async (importOriginal) => {
     fetchHealth: () => mockFetchHealth(),
     fetchDashboard: () => mockFetchDashboard(),
     fetchHabits: () => mockFetchHabits(),
+    fetchRoutines: () => mockFetchRoutines(),
     fetchSessions: () => mockFetchSessions(),
   };
 });
@@ -59,9 +62,11 @@ describe("App shell", () => {
     mockFetchHealth.mockReset();
     mockFetchDashboard.mockReset();
     mockFetchHabits.mockReset();
+    mockFetchRoutines.mockReset();
     mockFetchSessions.mockReset();
     mockFetchDashboard.mockResolvedValue(emptyDashboard);
     mockFetchHabits.mockResolvedValue({ items: [], total: 0 });
+    mockFetchRoutines.mockResolvedValue({ items: [], total: 0 });
     mockFetchSessions.mockResolvedValue({ items: [], total: 0 });
   });
 
@@ -75,7 +80,7 @@ describe("App shell", () => {
     expect(screen.getByRole("button", { name: /refresh status/i })).toBeDisabled();
   });
 
-  it("renders healthy API status and switches between Today, Habits, and History views", async () => {
+  it("renders healthy API status and switches between Today, Routines, Habits, and History views", async () => {
     const user = userEvent.setup();
     mockFetchHealth.mockResolvedValue({
       status: "ok",
@@ -93,6 +98,12 @@ describe("App shell", () => {
     expect(screen.getByRole("button", { name: /refresh status/i })).toBeEnabled();
 
     const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const mobileNav = screen.getByRole("navigation", { name: "Mobile navigation" });
+    expect(within(mobileNav).getAllByRole("button")).toHaveLength(4);
+
+    await user.click(within(primaryNav).getByRole("button", { name: "Routines" }));
+    expect(screen.getByRole("heading", { name: "Routines" })).toBeInTheDocument();
+
     await user.click(within(primaryNav).getByRole("button", { name: "Habits" }));
     expect(screen.getByRole("heading", { name: "Habits" })).toBeInTheDocument();
 
