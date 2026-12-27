@@ -6,7 +6,7 @@ from sqlalchemy import inspect, text
 from app.db.session import create_engine_for_url
 from tests.conftest import build_alembic_config
 
-HEAD_REVISION = "0004_reading_books"
+HEAD_REVISION = "0005_achievement_unlocks"
 EXPECTED_HEAD_TABLES = {
     "alembic_version",
     "habits",
@@ -14,6 +14,7 @@ EXPECTED_HEAD_TABLES = {
     "routines",
     "routine_exercises",
     "books",
+    "achievement_unlocks",
 }
 
 
@@ -120,6 +121,29 @@ def test_alembic_upgrade_head_creates_core_and_routine_tables(tmp_path: Path) ->
         assert book_fks[0]["referred_table"] == "habits"
         assert book_fks[0]["options"].get("ondelete") == "RESTRICT"
 
+        unlock_columns = {col["name"] for col in inspector.get_columns("achievement_unlocks")}
+        assert unlock_columns == {
+            "id",
+            "actor_id",
+            "achievement_key",
+            "unlocked_at",
+            "trigger_session_id",
+        }
+        unlock_indexes = {idx["name"] for idx in inspector.get_indexes("achievement_unlocks")}
+        assert {
+            "ix_achievement_unlocks_actor_id",
+            "ix_achievement_unlocks_trigger_session_id",
+            "ix_achievement_unlocks_actor_unlocked",
+        } <= unlock_indexes
+        unlock_uniques = inspector.get_unique_constraints("achievement_unlocks")
+        assert any(
+            set(uq["column_names"]) == {"actor_id", "achievement_key"} for uq in unlock_uniques
+        )
+        unlock_fks = inspector.get_foreign_keys("achievement_unlocks")
+        assert len(unlock_fks) == 1
+        assert unlock_fks[0]["referred_table"] == "session_logs"
+        assert unlock_fks[0]["options"].get("ondelete") == "SET NULL"
+
         with engine.connect() as connection:
             revisions = connection.execute(
                 text("SELECT version_num FROM alembic_version")
@@ -135,6 +159,21 @@ def test_alembic_downgrade_steps_and_reupgrade_head_is_reversible(tmp_path: Path
     alembic_cfg = build_alembic_config(database_url)
 
     command.upgrade(alembic_cfg, "head")
+    command.downgrade(alembic_cfg, "0004_reading_books")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        assert set(inspect(engine).get_table_names()) == {
+            "alembic_version",
+            "habits",
+            "session_logs",
+            "routines",
+            "routine_exercises",
+            "books",
+        }
+    finally:
+        engine.dispose()
+
     command.downgrade(alembic_cfg, "0003_kettlebell_routines")
 
     engine = create_engine_for_url(database_url)
