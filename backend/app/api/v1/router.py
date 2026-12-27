@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.v1.books import router as books_router
 from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.habits import router as habits_router
 from app.api.v1.health import router as health_router
@@ -12,5 +13,6 @@ api_router.include_router(health_router)
 api_router.include_router(habits_router)
 api_router.include_router(routines_router)
 api_router.include_router(kettlebell_router)
+api_router.include_router(books_router)
 api_router.include_router(sessions_router)
 api_router.include_router(dashboard_router)

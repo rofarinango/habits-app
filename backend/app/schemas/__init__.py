@@ -1,3 +1,13 @@
+from app.schemas.book import (
+    BookCreate,
+    BookListResponse,
+    BookProgressResponse,
+    BookResponse,
+    BookStatus,
+    BookStatusUpdate,
+    BookUpdate,
+    ReadingUnit,
+)
 from app.schemas.dashboard import DashboardHabitItem, DashboardResponse, DashboardSummary
 from app.schemas.habit import (
     FrequencyType,
@@ -40,6 +50,13 @@ from app.schemas.session_log import (
 )
 
 __all__ = [
+    "BookCreate",
+    "BookListResponse",
+    "BookProgressResponse",
+    "BookResponse",
+    "BookStatus",
+    "BookStatusUpdate",
+    "BookUpdate",
     "DashboardHabitItem",
     "DashboardResponse",
     "DashboardSummary",
@@ -54,6 +71,7 @@ __all__ = [
     "PreviousExercisePerformanceResponse",
     "PreviousSetPerformanceResponse",
     "PreviousWorkoutSummaryResponse",
+    "ReadingUnit",
     "RoutineCreate",
     "RoutineDetailResponse",
     "RoutineExerciseInput",
