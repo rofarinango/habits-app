@@ -1,3 +1,13 @@
+from app.schemas.book import (
+    BookCreate,
+    BookListResponse,
+    BookProgressResponse,
+    BookResponse,
+    BookStatus,
+    BookStatusUpdate,
+    BookUpdate,
+    ReadingUnit,
+)
 from app.schemas.dashboard import DashboardHabitItem, DashboardResponse, DashboardSummary
 from app.schemas.habit import (
     FrequencyType,
@@ -18,6 +28,12 @@ from app.schemas.kettlebell import (
     WorkoutExerciseResponse,
     WorkoutSetCreate,
     WorkoutSetResponse,
+)
+from app.schemas.reading import (
+    ReadingHistoryResponse,
+    ReadingSessionCreate,
+    ReadingSessionCreatedResponse,
+    ReadingSessionSummaryResponse,
 )
 from app.schemas.routine import (
     PreviousExercisePerformanceResponse,
@@ -40,6 +56,13 @@ from app.schemas.session_log import (
 )
 
 __all__ = [
+    "BookCreate",
+    "BookListResponse",
+    "BookProgressResponse",
+    "BookResponse",
+    "BookStatus",
+    "BookStatusUpdate",
+    "BookUpdate",
     "DashboardHabitItem",
     "DashboardResponse",
     "DashboardSummary",
@@ -54,6 +77,11 @@ __all__ = [
     "PreviousExercisePerformanceResponse",
     "PreviousSetPerformanceResponse",
     "PreviousWorkoutSummaryResponse",
+    "ReadingHistoryResponse",
+    "ReadingSessionCreate",
+    "ReadingSessionCreatedResponse",
+    "ReadingSessionSummaryResponse",
+    "ReadingUnit",
     "RoutineCreate",
     "RoutineDetailResponse",
     "RoutineExerciseInput",

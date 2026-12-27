@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.habit import Habit
 from app.schemas.dashboard import DashboardHabitItem, DashboardResponse, DashboardSummary
+from app.services.book import list_books
 from app.services.habit import load_logs_by_habit_ids, resolve_as_of_date, to_habit_response
 from app.services.session_log import list_session_logs, to_session_log_response
 from app.services.streak import compute_daily_totals, is_habit_scheduled_on
@@ -85,6 +86,13 @@ def get_dashboard(
     items_with_order.sort(key=lambda entry: (entry[0], entry[1]))
     today_habits = [entry[2] for entry in items_with_order]
 
+    active_books = list_books(
+        db,
+        actor_id=actor_id,
+        status="currently_reading",
+        include_archived=False,
+    ).items
+
     recent_sessions = list_session_logs(
         db,
         actor_id=actor_id,
@@ -100,5 +108,6 @@ def get_dashboard(
             completed_today_count=completed_today_count,
         ),
         today_habits=today_habits,
+        active_books=active_books,
         recent_sessions=recent_sessions,
     )

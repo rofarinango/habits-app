@@ -4,6 +4,134 @@
  */
 
 export interface paths {
+    "/api/v1/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Books
+         * @description List personal library books scoped to the active actor.
+         */
+        get: operations["list_books_api_v1_books_get"];
+        put?: never;
+        /**
+         * Create Book
+         * @description Add a book manually to the personal reading library.
+         */
+        post: operations["create_book_api_v1_books_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/{book_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Book
+         * @description Retrieve a single book with server-derived reading progress.
+         */
+        get: operations["get_book_api_v1_books__book_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Book
+         * @description Partially update book metadata without modifying historical reading logs.
+         */
+        patch: operations["update_book_api_v1_books__book_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/books/{book_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Archive Book
+         * @description Archive a book while preserving its immutable reading logs.
+         */
+        post: operations["archive_book_api_v1_books__book_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/{book_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Book
+         * @description Restore an archived book back to active library status.
+         */
+        post: operations["restore_book_api_v1_books__book_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/{book_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log Reading Session
+         * @description Append an immutable reading Session/Log entry for a Book.
+         */
+        post: operations["log_reading_session_api_v1_books__book_id__sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/books/{book_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Book Status
+         * @description Transition a book between queue, currently_reading, and completed states.
+         */
+        post: operations["update_book_status_api_v1_books__book_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -176,6 +304,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reading/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Reading History
+         * @description Retrieve actor-scoped reading summary metrics and immutable reading logs.
+         */
+        get: operations["get_reading_history_api_v1_reading_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/routines": {
         parameters: {
             query?: never;
@@ -309,6 +457,127 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * BookCreate
+         * @description Request payload for manually adding a Book to the personal library.
+         */
+        BookCreate: {
+            /** Author */
+            author: string;
+            /** Habit Id */
+            habit_id: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Status
+             * @default queue
+             * @enum {string}
+             */
+            status: "queue" | "currently_reading" | "completed";
+            /** Title */
+            title: string;
+            /** Total Chapters */
+            total_chapters?: number | null;
+            /** Total Pages */
+            total_pages?: number | null;
+        };
+        /**
+         * BookListResponse
+         * @description Collection response for GET /api/v1/books.
+         */
+        BookListResponse: {
+            /** Items */
+            items: components["schemas"]["BookResponse"][];
+            /** Total */
+            total: number;
+        };
+        /**
+         * BookProgressResponse
+         * @description Server-derived progress snapshot aggregated from immutable Session/Log rows.
+         */
+        BookProgressResponse: {
+            /** Chapters Read */
+            chapters_read: number;
+            /** Last Read Date */
+            last_read_date: string | null;
+            /** Pages Read */
+            pages_read: number;
+            /** Percent Complete */
+            percent_complete: number | null;
+            /** Sessions Count */
+            sessions_count: number;
+        };
+        /**
+         * BookResponse
+         * @description Public API representation of a personal library Book with derived progress.
+         */
+        BookResponse: {
+            /** Author */
+            author: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /** Id */
+            id: string;
+            /** Is Archived */
+            is_archived: boolean;
+            /** Notes */
+            notes: string | null;
+            progress: components["schemas"]["BookProgressResponse"];
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queue" | "currently_reading" | "completed";
+            /** Title */
+            title: string;
+            /** Total Chapters */
+            total_chapters: number | null;
+            /** Total Pages */
+            total_pages: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * BookStatusUpdate
+         * @description Explicit Book lifecycle status transition request.
+         */
+        BookStatusUpdate: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queue" | "currently_reading" | "completed";
+        };
+        /**
+         * BookUpdate
+         * @description Partial update payload for modifying a Book's metadata.
+         */
+        BookUpdate: {
+            /** Author */
+            author?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Total Chapters */
+            total_chapters?: number | null;
+            /** Total Pages */
+            total_pages?: number | null;
+        };
+        /**
          * DashboardHabitItem
          * @description Server-computed Plan/Trigger row for an active Habit on as_of_date.
          */
@@ -329,6 +598,8 @@ export interface components {
          * @description Complete server-derived Today Dashboard payload for GET /api/v1/dashboard.
          */
         DashboardResponse: {
+            /** Active Books */
+            active_books: components["schemas"]["BookResponse"][];
             /**
              * As Of Date
              * Format: date
@@ -625,6 +896,97 @@ export interface components {
             total_volume_kg: number;
             /** Total Volume Lb */
             total_volume_lb: number;
+        };
+        /**
+         * ReadingHistoryResponse
+         * @description Server-computed reading totals and immutable reverse-chronological reading logs.
+         */
+        ReadingHistoryResponse: {
+            /** Books Completed */
+            books_completed: number;
+            /** Books Currently Reading */
+            books_currently_reading: number;
+            /** Books In Queue */
+            books_in_queue: number;
+            /** Items */
+            items: components["schemas"]["ReadingSessionSummaryResponse"][];
+            /** Total Chapters Read */
+            total_chapters_read: number;
+            /** Total Pages Read */
+            total_pages_read: number;
+            /** Total Sessions */
+            total_sessions: number;
+        };
+        /**
+         * ReadingSessionCreate
+         * @description Append-only request payload for recording an incremental reading Session/Log.
+         */
+        ReadingSessionCreate: {
+            /** Local Date */
+            local_date?: string | null;
+            /**
+             * Mark Completed
+             * @default false
+             */
+            mark_completed: boolean;
+            /** Notes */
+            notes?: string | null;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Unit
+             * @default pages
+             * @enum {string}
+             */
+            unit: "pages" | "chapters";
+        };
+        /**
+         * ReadingSessionCreatedResponse
+         * @description Response returned upon logging an immutable reading session.
+         */
+        ReadingSessionCreatedResponse: {
+            book: components["schemas"]["BookResponse"];
+            session: components["schemas"]["SessionLogResponse"];
+            streak: components["schemas"]["StreakSummaryResponse"];
+        };
+        /**
+         * ReadingSessionSummaryResponse
+         * @description Structured summary of an immutable reading Session/Log entry.
+         */
+        ReadingSessionSummaryResponse: {
+            /** Book Author */
+            book_author: string;
+            /** Book Id */
+            book_id: string | null;
+            /** Book Title */
+            book_title: string;
+            /** Habit Id */
+            habit_id: string;
+            /** Habit Name */
+            habit_name: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /**
+             * Logged At
+             * Format: date-time
+             */
+            logged_at: string;
+            /** Mark Completed */
+            mark_completed: boolean;
+            /** Notes */
+            notes: string | null;
+            /** Quantity */
+            quantity: number;
+            /** Session Id */
+            session_id: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "pages" | "chapters";
         };
         /**
          * RoutineCreate
@@ -1028,6 +1390,272 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_books_api_v1_books_get: {
+        parameters: {
+            query?: {
+                status?: ("queue" | "currently_reading" | "completed") | null;
+                habit_id?: string | null;
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_book_api_v1_books_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_book_api_v1_books__book_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_book_api_v1_books__book_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_book_api_v1_books__book_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_book_api_v1_books__book_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_reading_session_api_v1_books__book_id__sessions_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingSessionCreatedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_book_status_api_v1_books__book_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_dashboard_api_v1_dashboard_get: {
         parameters: {
             query?: {
@@ -1388,6 +2016,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KettlebellHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reading_history_api_v1_reading_history_get: {
+        parameters: {
+            query?: {
+                book_id?: string | null;
+                habit_id?: string | null;
+                from_date?: string | null;
+                to_date?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingHistoryResponse"];
                 };
             };
             /** @description Validation Error */

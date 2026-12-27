@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  BookOpen,
   CalendarCheck2,
   CheckCircle2,
   Dumbbell,
@@ -14,11 +15,12 @@ import { Button } from "./components/ui/button";
 import { TodayDashboard } from "./features/dashboard/TodayDashboard";
 import { HabitsView } from "./features/habits/HabitsView";
 import { HistoryView } from "./features/history/HistoryView";
+import { ReadingView } from "./features/reading/ReadingView";
 import { RoutinesView } from "./features/routines/RoutinesView";
 import { getLocalIsoDate } from "./lib/date";
 import { cn } from "./lib/utils";
 
-type NavTab = "today" | "routines" | "habits" | "history";
+type NavTab = "today" | "routines" | "reading" | "habits" | "history";
 
 const NAV_ITEMS: ReadonlyArray<{
   id: NavTab;
@@ -27,6 +29,7 @@ const NAV_ITEMS: ReadonlyArray<{
 }> = [
   { id: "today", label: "Today", icon: CalendarCheck2 },
   { id: "routines", label: "Routines", icon: Dumbbell },
+  { id: "reading", label: "Reading", icon: BookOpen },
   { id: "habits", label: "Habits", icon: ListChecks },
   { id: "history", label: "History", icon: History },
 ];
@@ -141,6 +144,10 @@ export function App() {
           <RoutinesView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
         ) : null}
 
+        {activeTab === "reading" ? (
+          <ReadingView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+        ) : null}
+
         {activeTab === "habits" ? <HabitsView asOfDate={asOfDate} /> : null}
 
         {activeTab === "history" ? <HistoryView asOfDate={asOfDate} /> : null}
@@ -150,7 +157,7 @@ export function App() {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-sm md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-1.5 py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -161,7 +168,7 @@ export function App() {
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",

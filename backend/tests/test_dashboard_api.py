@@ -15,6 +15,7 @@ async def test_dashboard_empty_state(client: AsyncClient) -> None:
         "completed_today_count": 0,
     }
     assert body["today_habits"] == []
+    assert body["active_books"] == []
     assert body["recent_sessions"] == []
 
 

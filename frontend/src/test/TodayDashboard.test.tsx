@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
   type DashboardResponse,
+  type ReadingSessionCreate,
+  type ReadingSessionCreatedResponse,
   type SessionLogCreate,
   type SessionLogCreatedResponse,
 } from "../api/client";
@@ -13,6 +15,14 @@ import { TodayDashboard } from "../features/dashboard/TodayDashboard";
 const mockFetchDashboard = vi.fn<() => Promise<DashboardResponse>>();
 const mockLogSession =
   vi.fn<(habitId: string, body: SessionLogCreate) => Promise<SessionLogCreatedResponse>>();
+const mockLogReadingSession =
+  vi.fn<
+    (
+      bookId: string,
+      body: ReadingSessionCreate,
+      params?: { as_of_date?: string },
+    ) => Promise<ReadingSessionCreatedResponse>
+  >();
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -20,6 +30,11 @@ vi.mock("../api/client", async (importOriginal) => {
     ...actual,
     fetchDashboard: () => mockFetchDashboard(),
     logSession: (habitId: string, body: SessionLogCreate) => mockLogSession(habitId, body),
+    logReadingSession: (
+      bookId: string,
+      body: ReadingSessionCreate,
+      params?: { as_of_date?: string },
+    ) => mockLogReadingSession(bookId, body, params),
   };
 });
 
@@ -88,6 +103,7 @@ const populatedDashboard: DashboardResponse = {
       latest_session: null,
     },
   ],
+  active_books: [],
   recent_sessions: [],
 };
 
@@ -113,6 +129,7 @@ describe("TodayDashboard", () => {
   beforeEach(() => {
     mockFetchDashboard.mockReset();
     mockLogSession.mockReset();
+    mockLogReadingSession.mockReset();
   });
 
   it("renders loading state while dashboard is pending", () => {
@@ -133,6 +150,7 @@ describe("TodayDashboard", () => {
         completed_today_count: 0,
       },
       today_habits: [],
+      active_books: [],
       recent_sessions: [],
     });
 
@@ -220,5 +238,96 @@ describe("TodayDashboard", () => {
     await user.click(screen.getByRole("button", { name: /save session/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/cannot log to archived habit/i);
+  });
+
+  it("renders Currently Reading active books on Today and supports 1-tap reading session logging", async () => {
+    const user = userEvent.setup();
+    const activeBook = {
+      id: "book-active-1",
+      habit_id: "habit-read",
+      habit_name: "Daily Reading",
+      title: "Deep Work",
+      author: "Cal Newport",
+      status: "currently_reading" as const,
+      total_pages: 300,
+      total_chapters: 10,
+      notes: null,
+      started_at: "2026-12-25T08:00:00Z",
+      completed_at: null,
+      is_archived: false,
+      created_at: "2026-12-20T08:00:00Z",
+      updated_at: "2026-12-25T08:00:00Z",
+      progress: {
+        pages_read: 45,
+        chapters_read: 0,
+        sessions_count: 1,
+        last_read_date: "2026-12-25",
+        percent_complete: 15,
+      },
+    };
+
+    mockFetchDashboard.mockResolvedValue({
+      ...populatedDashboard,
+      active_books: [activeBook],
+    });
+    mockLogReadingSession.mockResolvedValue({
+      session: {
+        id: "sess-book-1",
+        habit_id: "habit-read",
+        habit_name: "Daily Reading",
+        habit_domain: "reading",
+        habit_is_archived: false,
+        logged_at: "2026-12-26T20:00:00Z",
+        local_date: "2026-12-26",
+        quantity: 25,
+        unit: "pages",
+        notes: null,
+        payload_json: { kind: "reading_session", book_id: "book-active-1" },
+      },
+      book: {
+        ...activeBook,
+        progress: {
+          pages_read: 70,
+          chapters_read: 0,
+          sessions_count: 2,
+          last_read_date: "2026-12-26",
+          percent_complete: 23.3,
+        },
+      },
+      streak: {
+        current_streak: 4,
+        longest_streak: 7,
+        completed_today: true,
+        total_sessions: 13,
+        last_completed_date: "2026-12-26",
+      },
+    });
+
+    renderDashboard();
+
+    expect(await screen.findByText("Currently Reading")).toBeInTheDocument();
+    expect(screen.getByText("Deep Work")).toBeInTheDocument();
+    expect(screen.getByText("15%")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /log reading/i }));
+    await user.type(await screen.findByLabelText(/amount read/i), "25");
+    await user.click(screen.getByRole("button", { name: /save reading session/i }));
+
+    await waitFor(() => {
+      expect(mockLogReadingSession).toHaveBeenCalledWith(
+        "book-active-1",
+        {
+          quantity: 25,
+          unit: "pages",
+          local_date: "2026-12-26",
+          notes: null,
+          mark_completed: false,
+        },
+        { as_of_date: "2026-12-26" },
+      );
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /logged deep work · current streak: 4 days/i,
+    );
   });
 });

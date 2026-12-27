@@ -1,6 +1,375 @@
 {
   "components": {
     "schemas": {
+      "BookCreate": {
+        "additionalProperties": false,
+        "description": "Request payload for manually adding a Book to the personal library.",
+        "properties": {
+          "author": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Author",
+            "type": "string"
+          },
+          "habit_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "default": "queue",
+            "enum": [
+              "queue",
+              "currently_reading",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "total_chapters": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Chapters"
+          },
+          "total_pages": {
+            "anyOf": [
+              {
+                "maximum": 50000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Pages"
+          }
+        },
+        "required": [
+          "habit_id",
+          "title",
+          "author"
+        ],
+        "title": "BookCreate",
+        "type": "object"
+      },
+      "BookListResponse": {
+        "description": "Collection response for GET /api/v1/books.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BookResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "BookListResponse",
+        "type": "object"
+      },
+      "BookProgressResponse": {
+        "description": "Server-derived progress snapshot aggregated from immutable Session/Log rows.",
+        "properties": {
+          "chapters_read": {
+            "title": "Chapters Read",
+            "type": "integer"
+          },
+          "last_read_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read Date"
+          },
+          "pages_read": {
+            "title": "Pages Read",
+            "type": "integer"
+          },
+          "percent_complete": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Complete"
+          },
+          "sessions_count": {
+            "title": "Sessions Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pages_read",
+          "chapters_read",
+          "sessions_count",
+          "last_read_date",
+          "percent_complete"
+        ],
+        "title": "BookProgressResponse",
+        "type": "object"
+      },
+      "BookResponse": {
+        "description": "Public API representation of a personal library Book with derived progress.",
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/BookProgressResponse"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queue",
+              "currently_reading",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total_chapters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Chapters"
+          },
+          "total_pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Pages"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habit_id",
+          "habit_name",
+          "title",
+          "author",
+          "status",
+          "total_pages",
+          "total_chapters",
+          "notes",
+          "started_at",
+          "completed_at",
+          "is_archived",
+          "created_at",
+          "updated_at",
+          "progress"
+        ],
+        "title": "BookResponse",
+        "type": "object"
+      },
+      "BookStatusUpdate": {
+        "additionalProperties": false,
+        "description": "Explicit Book lifecycle status transition request.",
+        "properties": {
+          "status": {
+            "enum": [
+              "queue",
+              "currently_reading",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "BookStatusUpdate",
+        "type": "object"
+      },
+      "BookUpdate": {
+        "additionalProperties": false,
+        "description": "Partial update payload for modifying a Book's metadata.",
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "total_chapters": {
+            "anyOf": [
+              {
+                "maximum": 5000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Chapters"
+          },
+          "total_pages": {
+            "anyOf": [
+              {
+                "maximum": 50000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Pages"
+          }
+        },
+        "title": "BookUpdate",
+        "type": "object"
+      },
       "DashboardHabitItem": {
         "description": "Server-computed Plan/Trigger row for an active Habit on as_of_date.",
         "properties": {
@@ -48,6 +417,13 @@
       "DashboardResponse": {
         "description": "Complete server-derived Today Dashboard payload for GET /api/v1/dashboard.",
         "properties": {
+          "active_books": {
+            "items": {
+              "$ref": "#/components/schemas/BookResponse"
+            },
+            "title": "Active Books",
+            "type": "array"
+          },
           "as_of_date": {
             "format": "date",
             "title": "As Of Date",
@@ -75,6 +451,7 @@
           "as_of_date",
           "summary",
           "today_habits",
+          "active_books",
           "recent_sessions"
         ],
         "title": "DashboardResponse",
@@ -803,6 +1180,218 @@
           "exercises"
         ],
         "title": "PreviousWorkoutSummaryResponse",
+        "type": "object"
+      },
+      "ReadingHistoryResponse": {
+        "description": "Server-computed reading totals and immutable reverse-chronological reading logs.",
+        "properties": {
+          "books_completed": {
+            "title": "Books Completed",
+            "type": "integer"
+          },
+          "books_currently_reading": {
+            "title": "Books Currently Reading",
+            "type": "integer"
+          },
+          "books_in_queue": {
+            "title": "Books In Queue",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingSessionSummaryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_chapters_read": {
+            "title": "Total Chapters Read",
+            "type": "integer"
+          },
+          "total_pages_read": {
+            "title": "Total Pages Read",
+            "type": "integer"
+          },
+          "total_sessions": {
+            "title": "Total Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_sessions",
+          "total_pages_read",
+          "total_chapters_read",
+          "books_completed",
+          "books_currently_reading",
+          "books_in_queue",
+          "items"
+        ],
+        "title": "ReadingHistoryResponse",
+        "type": "object"
+      },
+      "ReadingSessionCreate": {
+        "additionalProperties": false,
+        "description": "Append-only request payload for recording an incremental reading Session/Log.",
+        "properties": {
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "mark_completed": {
+            "default": false,
+            "title": "Mark Completed",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "quantity": {
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "unit": {
+            "default": "pages",
+            "enum": [
+              "pages",
+              "chapters"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "title": "ReadingSessionCreate",
+        "type": "object"
+      },
+      "ReadingSessionCreatedResponse": {
+        "description": "Response returned upon logging an immutable reading session.",
+        "properties": {
+          "book": {
+            "$ref": "#/components/schemas/BookResponse"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionLogResponse"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakSummaryResponse"
+          }
+        },
+        "required": [
+          "session",
+          "book",
+          "streak"
+        ],
+        "title": "ReadingSessionCreatedResponse",
+        "type": "object"
+      },
+      "ReadingSessionSummaryResponse": {
+        "description": "Structured summary of an immutable reading Session/Log entry.",
+        "properties": {
+          "book_author": {
+            "title": "Book Author",
+            "type": "string"
+          },
+          "book_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Book Id"
+          },
+          "book_title": {
+            "title": "Book Title",
+            "type": "string"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "logged_at": {
+            "format": "date-time",
+            "title": "Logged At",
+            "type": "string"
+          },
+          "mark_completed": {
+            "title": "Mark Completed",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "pages",
+              "chapters"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "habit_id",
+          "habit_name",
+          "book_id",
+          "book_title",
+          "book_author",
+          "unit",
+          "quantity",
+          "mark_completed",
+          "local_date",
+          "logged_at",
+          "notes"
+        ],
+        "title": "ReadingSessionSummaryResponse",
         "type": "object"
       },
       "RoutineCreate": {
@@ -1858,6 +2447,430 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/books": {
+      "get": {
+        "description": "List personal library books scoped to the active actor.",
+        "operationId": "list_books_api_v1_books_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "queue",
+                    "currently_reading",
+                    "completed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "habit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Habit Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Books",
+        "tags": [
+          "books"
+        ]
+      },
+      "post": {
+        "description": "Add a book manually to the personal reading library.",
+        "operationId": "create_book_api_v1_books_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Book",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/api/v1/books/{book_id}": {
+      "get": {
+        "description": "Retrieve a single book with server-derived reading progress.",
+        "operationId": "get_book_api_v1_books__book_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Book",
+        "tags": [
+          "books"
+        ]
+      },
+      "patch": {
+        "description": "Partially update book metadata without modifying historical reading logs.",
+        "operationId": "update_book_api_v1_books__book_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Book",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/api/v1/books/{book_id}/archive": {
+      "post": {
+        "description": "Archive a book while preserving its immutable reading logs.",
+        "operationId": "archive_book_api_v1_books__book_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Book",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/api/v1/books/{book_id}/restore": {
+      "post": {
+        "description": "Restore an archived book back to active library status.",
+        "operationId": "restore_book_api_v1_books__book_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Book",
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/api/v1/books/{book_id}/sessions": {
+      "post": {
+        "description": "Append an immutable reading Session/Log entry for a Book.",
+        "operationId": "log_reading_session_api_v1_books__book_id__sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingSessionCreatedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Log Reading Session",
+        "tags": [
+          "reading"
+        ]
+      }
+    },
+    "/api/v1/books/{book_id}/status": {
+      "post": {
+        "description": "Transition a book between queue, currently_reading, and completed states.",
+        "operationId": "update_book_status_api_v1_books__book_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "book_id",
+            "required": true,
+            "schema": {
+              "title": "Book Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookStatusUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Book Status",
+        "tags": [
+          "books"
+        ]
+      }
+    },
     "/api/v1/dashboard": {
       "get": {
         "description": "Return the server-computed Plan/Trigger Today Dashboard payload.",
@@ -2621,6 +3634,118 @@
         "summary": "Get Kettlebell History",
         "tags": [
           "kettlebell"
+        ]
+      }
+    },
+    "/api/v1/reading/history": {
+      "get": {
+        "description": "Retrieve actor-scoped reading summary metrics and immutable reading logs.",
+        "operationId": "get_reading_history_api_v1_reading_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "book_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Book Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "habit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Habit Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reading History",
+        "tags": [
+          "reading"
         ]
       }
     },
