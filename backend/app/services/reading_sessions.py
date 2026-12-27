@@ -15,6 +15,7 @@ from app.schemas.reading import (
     ReadingSessionCreatedResponse,
     ReadingSessionSummaryResponse,
 )
+from app.services.achievements import evaluate_and_persist_achievements
 from app.services.book import BookConflictError, get_book_or_raise, to_book_response
 from app.services.habit import load_logs_by_habit_ids, to_streak_response
 from app.services.reading import (
@@ -137,11 +138,18 @@ def log_reading_session(
         habit_logs,
         as_of_date=streak_eval_date,
     )
+    newly_unlocked = evaluate_and_persist_achievements(
+        db,
+        actor_id=actor_id,
+        trigger_session_id=log.id,
+        as_of_date=streak_eval_date,
+    )
 
     return ReadingSessionCreatedResponse(
         session=to_session_log_response(log, loaded_book.habit),
         book=to_book_response(loaded_book, habit_logs),
         streak=to_streak_response(streak),
+        newly_unlocked_achievements=newly_unlocked,
     )
 
 

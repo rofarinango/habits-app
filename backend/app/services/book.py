@@ -15,9 +15,11 @@ from app.schemas.book import (
     BookProgressResponse,
     BookResponse,
     BookStatus,
+    BookStatusResponse,
     BookStatusUpdate,
     BookUpdate,
 )
+from app.services.achievements import evaluate_and_persist_achievements
 from app.services.habit import get_habit_or_raise, load_logs_by_habit_ids
 from app.services.reading import compute_book_progress
 
@@ -206,7 +208,7 @@ def update_book_status(
     actor_id: str,
     book_id: str,
     payload: BookStatusUpdate,
-) -> BookResponse:
+) -> BookStatusResponse:
     """Transition a Book across queue, currently_reading, and completed states."""
     book = get_book_or_raise(db, actor_id=actor_id, book_id=book_id)
     now = datetime.now(UTC)
@@ -228,9 +230,19 @@ def update_book_status(
     book.updated_at = now
     db.commit()
 
+    newly_unlocked = (
+        evaluate_and_persist_achievements(db, actor_id=actor_id)
+        if next_status == "completed"
+        else []
+    )
+
     loaded = get_book_or_raise(db, actor_id=actor_id, book_id=book.id)
     logs_by_habit = load_logs_by_habit_ids(db, actor_id=actor_id, habit_ids=[loaded.habit_id])
-    return to_book_response(loaded, logs_by_habit.get(loaded.habit_id, []))
+    base = to_book_response(loaded, logs_by_habit.get(loaded.habit_id, []))
+    return BookStatusResponse(
+        **base.model_dump(),
+        newly_unlocked_achievements=newly_unlocked,
+    )
 
 
 def archive_book(

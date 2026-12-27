@@ -15,6 +15,7 @@ from app.schemas.session_log import (
     SessionLogListResponse,
     SessionLogResponse,
 )
+from app.services.achievements import evaluate_and_persist_achievements
 from app.services.habit import get_habit_or_raise, load_logs_by_habit_ids, to_streak_response
 from app.services.streak import compute_streak
 
@@ -83,10 +84,17 @@ def create_session_log(
         logs_by_habit.get(habit.id, []),
         as_of_date=streak_eval_date,
     )
+    newly_unlocked = evaluate_and_persist_achievements(
+        db,
+        actor_id=actor_id,
+        trigger_session_id=log.id,
+        as_of_date=streak_eval_date,
+    )
 
     return SessionLogCreatedResponse(
         session=to_session_log_response(log, habit),
         streak=to_streak_response(streak),
+        newly_unlocked_achievements=newly_unlocked,
     )
 
 

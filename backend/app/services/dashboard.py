@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.habit import Habit
 from app.schemas.dashboard import DashboardHabitItem, DashboardResponse, DashboardSummary
+from app.services.achievements import build_dashboard_achievements_summary
 from app.services.book import list_books
 from app.services.habit import load_logs_by_habit_ids, resolve_as_of_date, to_habit_response
 from app.services.session_log import list_session_logs, to_session_log_response
@@ -93,6 +94,12 @@ def get_dashboard(
         include_archived=False,
     ).items
 
+    achievements_summary = build_dashboard_achievements_summary(
+        db,
+        actor_id=actor_id,
+        as_of_date=effective_date,
+    )
+
     recent_sessions = list_session_logs(
         db,
         actor_id=actor_id,
@@ -109,5 +116,6 @@ def get_dashboard(
         ),
         today_habits=today_habits,
         active_books=active_books,
+        achievements_summary=achievements_summary,
         recent_sessions=recent_sessions,
     )

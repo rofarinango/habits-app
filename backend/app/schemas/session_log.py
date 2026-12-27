@@ -5,6 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.achievement import AchievementResponse
 from app.schemas.habit import HabitDomain, StreakSummaryResponse
 
 
@@ -49,6 +50,7 @@ class SessionLogCreatedResponse(BaseModel):
 
     session: SessionLogResponse
     streak: StreakSummaryResponse
+    newly_unlocked_achievements: list[AchievementResponse] = Field(default_factory=list)
 
 
 class SessionLogListResponse(BaseModel):
