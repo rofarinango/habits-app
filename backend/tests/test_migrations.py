@@ -6,13 +6,14 @@ from sqlalchemy import inspect, text
 from app.db.session import create_engine_for_url
 from tests.conftest import build_alembic_config
 
-HEAD_REVISION = "0003_kettlebell_routines"
+HEAD_REVISION = "0004_reading_books"
 EXPECTED_HEAD_TABLES = {
     "alembic_version",
     "habits",
     "session_logs",
     "routines",
     "routine_exercises",
+    "books",
 }
 
 
@@ -90,6 +91,35 @@ def test_alembic_upgrade_head_creates_core_and_routine_tables(tmp_path: Path) ->
         assert exercise_fks[0]["referred_table"] == "routines"
         assert exercise_fks[0]["options"].get("ondelete") == "CASCADE"
 
+        book_columns = {col["name"] for col in inspector.get_columns("books")}
+        assert book_columns == {
+            "id",
+            "actor_id",
+            "habit_id",
+            "title",
+            "author",
+            "status",
+            "total_pages",
+            "total_chapters",
+            "notes",
+            "started_at",
+            "completed_at",
+            "is_archived",
+            "created_at",
+            "updated_at",
+        }
+        book_indexes = {idx["name"] for idx in inspector.get_indexes("books")}
+        assert {
+            "ix_books_actor_id",
+            "ix_books_habit_id",
+            "ix_books_actor_id_status",
+            "ix_books_actor_id_is_archived",
+        } <= book_indexes
+        book_fks = inspector.get_foreign_keys("books")
+        assert len(book_fks) == 1
+        assert book_fks[0]["referred_table"] == "habits"
+        assert book_fks[0]["options"].get("ondelete") == "RESTRICT"
+
         with engine.connect() as connection:
             revisions = connection.execute(
                 text("SELECT version_num FROM alembic_version")
@@ -105,6 +135,20 @@ def test_alembic_downgrade_steps_and_reupgrade_head_is_reversible(tmp_path: Path
     alembic_cfg = build_alembic_config(database_url)
 
     command.upgrade(alembic_cfg, "head")
+    command.downgrade(alembic_cfg, "0003_kettlebell_routines")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        assert set(inspect(engine).get_table_names()) == {
+            "alembic_version",
+            "habits",
+            "session_logs",
+            "routines",
+            "routine_exercises",
+        }
+    finally:
+        engine.dispose()
+
     command.downgrade(alembic_cfg, "0002_core_habits_and_session_logs")
 
     engine = create_engine_for_url(database_url)

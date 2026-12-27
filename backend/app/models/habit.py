@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.book import Book
     from app.models.routine import Routine
     from app.models.session_log import SessionLog
 
@@ -56,6 +57,10 @@ class Habit(Base):
         passive_deletes=True,
     )
     routines: Mapped[list[Routine]] = relationship(
+        back_populates="habit",
+        passive_deletes=True,
+    )
+    books: Mapped[list[Book]] = relationship(
         back_populates="habit",
         passive_deletes=True,
     )
