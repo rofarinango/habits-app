@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   Archive,
-  ArrowLeft,
   BarChart3,
   Dumbbell,
   Pencil,
@@ -28,6 +27,8 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { GuidedWorkoutSession } from "./GuidedWorkoutSession";
+import { KettlebellHistoryPanel } from "./KettlebellHistoryPanel";
 import { RoutineFormDialog } from "./RoutineFormDialog";
 
 export interface RoutinesViewProps {
@@ -89,25 +90,16 @@ export function RoutinesView({ asOfDate, onNavigateToHabits }: RoutinesViewProps
   }
 
   if (activeWorkoutRoutineId !== null) {
-    const activeRoutine = routinesQuery.data?.items.find(
-      (item) => item.id === activeWorkoutRoutineId,
-    );
     return (
-      <Card aria-label="Guided Workout">
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2">
-              <Dumbbell className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>{activeRoutine?.name ?? "Guided Workout"}</span>
-            </CardTitle>
-            <Button variant="outline" size="sm" onClick={() => setActiveWorkoutRoutineId(null)}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back to Routines</span>
-            </Button>
-          </div>
-          <CardDescription>Guided workout execution ready for this routine.</CardDescription>
-        </CardHeader>
-      </Card>
+      <GuidedWorkoutSession
+        routineId={activeWorkoutRoutineId}
+        asOfDate={asOfDate}
+        onExit={() => setActiveWorkoutRoutineId(null)}
+        onViewHistory={() => {
+          setActiveWorkoutRoutineId(null);
+          setSubView("history");
+        }}
+      />
     );
   }
 
@@ -181,14 +173,7 @@ export function RoutinesView({ asOfDate, onNavigateToHabits }: RoutinesViewProps
       </Card>
 
       {subView === "history" ? (
-        <Card aria-label="Kettlebell Workout History">
-          <CardHeader>
-            <CardTitle className="text-base">Workout History</CardTitle>
-            <CardDescription>
-              Cumulative Kettlebell volume trends and immutable workout logs appear here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <KettlebellHistoryPanel />
       ) : (
         <>
           {kettlebellHabitsQuery.isSuccess && !hasKettlebellHabits ? (
