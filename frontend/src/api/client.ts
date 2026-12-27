@@ -23,6 +23,28 @@ export type DashboardSummary = components["schemas"]["DashboardSummary"];
 export type DashboardHabitItem = components["schemas"]["DashboardHabitItem"];
 export type DashboardResponse = components["schemas"]["DashboardResponse"];
 
+export type WeightUnit = components["schemas"]["RoutineResponse"]["default_weight_unit"];
+export type RoutineExerciseInput = components["schemas"]["RoutineExerciseInput"];
+export type RoutineExercise = components["schemas"]["RoutineExerciseResponse"];
+export type PreviousSetPerformance = components["schemas"]["PreviousSetPerformanceResponse"];
+export type PreviousExercisePerformance =
+  components["schemas"]["PreviousExercisePerformanceResponse"];
+export type PreviousWorkoutSummary = components["schemas"]["PreviousWorkoutSummaryResponse"];
+export type RoutineCreate = components["schemas"]["RoutineCreate"];
+export type RoutineUpdate = components["schemas"]["RoutineUpdate"];
+export type Routine = components["schemas"]["RoutineResponse"];
+export type RoutineDetail = components["schemas"]["RoutineDetailResponse"];
+export type RoutineListResponse = components["schemas"]["RoutineListResponse"];
+export type WorkoutSetCreate = components["schemas"]["WorkoutSetCreate"];
+export type WorkoutExerciseCreate = components["schemas"]["WorkoutExerciseCreate"];
+export type RoutineSessionCreate = components["schemas"]["RoutineSessionCreate"];
+export type WorkoutSet = components["schemas"]["WorkoutSetResponse"];
+export type WorkoutExercise = components["schemas"]["WorkoutExerciseResponse"];
+export type KettlebellWorkoutSummary = components["schemas"]["KettlebellWorkoutSummaryResponse"];
+export type RoutineSessionCreatedResponse = components["schemas"]["RoutineSessionCreatedResponse"];
+export type VolumeTrendPoint = components["schemas"]["VolumeTrendPointResponse"];
+export type KettlebellHistoryResponse = components["schemas"]["KettlebellHistoryResponse"];
+
 export interface FetchDashboardParams {
   as_of_date?: string;
 }
@@ -39,6 +61,20 @@ export interface FetchSessionsParams {
   to_date?: string;
   limit?: number;
   offset?: number;
+}
+
+export interface FetchRoutinesParams {
+  include_archived?: boolean;
+  habit_id?: string;
+}
+
+export interface FetchKettlebellHistoryParams {
+  routine_id?: string;
+  habit_id?: string;
+  from_date?: string;
+  to_date?: string;
+  display_unit?: WeightUnit;
+  limit?: number;
 }
 
 export class ApiError extends Error {
@@ -218,4 +254,100 @@ export async function fetchSessions(
     params: params ? { query: params } : undefined,
   });
   return assertOk(result, "Fetch sessions");
+}
+
+export async function fetchRoutines(
+  params?: FetchRoutinesParams,
+  client: ApiClient = apiClient,
+): Promise<RoutineListResponse> {
+  const result = await client.GET("/api/v1/routines", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch routines");
+}
+
+export async function fetchRoutine(
+  routineId: string,
+  client: ApiClient = apiClient,
+): Promise<RoutineDetail> {
+  const result = await client.GET("/api/v1/routines/{routine_id}", {
+    params: {
+      path: { routine_id: routineId },
+    },
+  });
+  return assertOk(result, "Fetch routine");
+}
+
+export async function createRoutine(
+  body: RoutineCreate,
+  client: ApiClient = apiClient,
+): Promise<RoutineDetail> {
+  const result = await client.POST("/api/v1/routines", {
+    body,
+  });
+  return assertOk(result, "Create routine");
+}
+
+export async function updateRoutine(
+  routineId: string,
+  body: RoutineUpdate,
+  client: ApiClient = apiClient,
+): Promise<RoutineDetail> {
+  const result = await client.PATCH("/api/v1/routines/{routine_id}", {
+    params: {
+      path: { routine_id: routineId },
+    },
+    body,
+  });
+  return assertOk(result, "Update routine");
+}
+
+export async function archiveRoutine(
+  routineId: string,
+  client: ApiClient = apiClient,
+): Promise<RoutineDetail> {
+  const result = await client.POST("/api/v1/routines/{routine_id}/archive", {
+    params: {
+      path: { routine_id: routineId },
+    },
+  });
+  return assertOk(result, "Archive routine");
+}
+
+export async function restoreRoutine(
+  routineId: string,
+  client: ApiClient = apiClient,
+): Promise<RoutineDetail> {
+  const result = await client.POST("/api/v1/routines/{routine_id}/restore", {
+    params: {
+      path: { routine_id: routineId },
+    },
+  });
+  return assertOk(result, "Restore routine");
+}
+
+export async function completeRoutineSession(
+  routineId: string,
+  body: RoutineSessionCreate,
+  params?: FetchDashboardParams,
+  client: ApiClient = apiClient,
+): Promise<RoutineSessionCreatedResponse> {
+  const result = await client.POST("/api/v1/routines/{routine_id}/sessions", {
+    params: {
+      path: { routine_id: routineId },
+      query: params,
+    },
+    body,
+  });
+  return assertOk(result, "Complete routine session");
+}
+
+export async function fetchKettlebellHistory(
+  params?: FetchKettlebellHistoryParams,
+  client: ApiClient = apiClient,
+): Promise<KettlebellHistoryResponse> {
+  const result = await client.GET("/api/v1/kettlebell/history", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch kettlebell history");
 }

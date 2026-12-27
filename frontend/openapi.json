@@ -503,6 +503,829 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "KettlebellHistoryResponse": {
+        "description": "Server-computed Kettlebell workout history and cumulative volume trends.",
+        "properties": {
+          "cumulative_volume": {
+            "title": "Cumulative Volume",
+            "type": "number"
+          },
+          "cumulative_volume_kg": {
+            "title": "Cumulative Volume Kg",
+            "type": "number"
+          },
+          "cumulative_volume_lb": {
+            "title": "Cumulative Volume Lb",
+            "type": "number"
+          },
+          "display_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Display Unit",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KettlebellWorkoutSummaryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_reps": {
+            "title": "Total Reps",
+            "type": "integer"
+          },
+          "total_sessions": {
+            "title": "Total Sessions",
+            "type": "integer"
+          },
+          "total_sets": {
+            "title": "Total Sets",
+            "type": "integer"
+          },
+          "trend_points": {
+            "items": {
+              "$ref": "#/components/schemas/VolumeTrendPointResponse"
+            },
+            "title": "Trend Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "display_unit",
+          "total_sessions",
+          "total_sets",
+          "total_reps",
+          "cumulative_volume",
+          "cumulative_volume_kg",
+          "cumulative_volume_lb",
+          "trend_points",
+          "items"
+        ],
+        "title": "KettlebellHistoryResponse",
+        "type": "object"
+      },
+      "KettlebellWorkoutSummaryResponse": {
+        "description": "Structured summary of a completed immutable Kettlebell workout session.",
+        "properties": {
+          "display_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Display Unit",
+            "type": "string"
+          },
+          "display_volume": {
+            "title": "Display Volume",
+            "type": "number"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseResponse"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "logged_at": {
+            "format": "date-time",
+            "title": "Logged At",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "routine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Id"
+          },
+          "routine_name": {
+            "title": "Routine Name",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "total_reps": {
+            "title": "Total Reps",
+            "type": "integer"
+          },
+          "total_sets": {
+            "title": "Total Sets",
+            "type": "integer"
+          },
+          "total_volume_kg": {
+            "title": "Total Volume Kg",
+            "type": "number"
+          },
+          "total_volume_lb": {
+            "title": "Total Volume Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "session_id",
+          "habit_id",
+          "habit_name",
+          "routine_id",
+          "routine_name",
+          "local_date",
+          "logged_at",
+          "notes",
+          "total_sets",
+          "total_reps",
+          "total_volume_kg",
+          "total_volume_lb",
+          "display_unit",
+          "display_volume",
+          "exercises"
+        ],
+        "title": "KettlebellWorkoutSummaryResponse",
+        "type": "object"
+      },
+      "PreviousExercisePerformanceResponse": {
+        "description": "Previous performance snapshot for an exercise to guide progressive overload.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "routine_exercise_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Exercise Id"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/PreviousSetPerformanceResponse"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "total_reps": {
+            "title": "Total Reps",
+            "type": "integer"
+          },
+          "total_volume_kg": {
+            "title": "Total Volume Kg",
+            "type": "number"
+          },
+          "total_volume_lb": {
+            "title": "Total Volume Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "routine_exercise_id",
+          "sets",
+          "total_reps",
+          "total_volume_kg",
+          "total_volume_lb"
+        ],
+        "title": "PreviousExercisePerformanceResponse",
+        "type": "object"
+      },
+      "PreviousSetPerformanceResponse": {
+        "description": "Single performed set from the most recent completed session for a Routine.",
+        "properties": {
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "set_number": {
+            "title": "Set Number",
+            "type": "integer"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "set_number",
+          "reps",
+          "weight",
+          "weight_unit"
+        ],
+        "title": "PreviousSetPerformanceResponse",
+        "type": "object"
+      },
+      "PreviousWorkoutSummaryResponse": {
+        "description": "Most recent completed workout summary attached to GET /api/v1/routines/{id}.",
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PreviousExercisePerformanceResponse"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "logged_at": {
+            "format": "date-time",
+            "title": "Logged At",
+            "type": "string"
+          },
+          "routine_name": {
+            "title": "Routine Name",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "total_volume_kg": {
+            "title": "Total Volume Kg",
+            "type": "number"
+          },
+          "total_volume_lb": {
+            "title": "Total Volume Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "session_id",
+          "local_date",
+          "logged_at",
+          "routine_name",
+          "total_volume_kg",
+          "total_volume_lb",
+          "exercises"
+        ],
+        "title": "PreviousWorkoutSummaryResponse",
+        "type": "object"
+      },
+      "RoutineCreate": {
+        "additionalProperties": false,
+        "description": "Request payload for creating a reusable Kettlebell Routine.",
+        "properties": {
+          "default_weight_unit": {
+            "default": "kg",
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Default Weight Unit",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineExerciseInput"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "habit_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "habit_id",
+          "name",
+          "exercises"
+        ],
+        "title": "RoutineCreate",
+        "type": "object"
+      },
+      "RoutineDetailResponse": {
+        "description": "Detailed Routine response enriched with server-derived previous session performance.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "default_weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Default Weight Unit",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineExerciseResponse"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "last_completed_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Completed Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "previous_session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousWorkoutSummaryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_completions": {
+            "title": "Total Completions",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habit_id",
+          "habit_name",
+          "name",
+          "description",
+          "default_weight_unit",
+          "is_archived",
+          "total_completions",
+          "last_completed_date",
+          "created_at",
+          "updated_at",
+          "exercises",
+          "previous_session"
+        ],
+        "title": "RoutineDetailResponse",
+        "type": "object"
+      },
+      "RoutineExerciseInput": {
+        "additionalProperties": false,
+        "description": "Target exercise definition inside a Kettlebell Routine create/update request.",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "target_reps": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Target Reps",
+            "type": "integer"
+          },
+          "target_sets": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Target Sets",
+            "type": "integer"
+          },
+          "target_weight": {
+            "minimum": 0.0,
+            "title": "Target Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "default": "kg",
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "target_sets",
+          "target_reps",
+          "target_weight"
+        ],
+        "title": "RoutineExerciseInput",
+        "type": "object"
+      },
+      "RoutineExerciseResponse": {
+        "description": "Public representation of an ordered exercise in a Kettlebell Routine.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "target_reps": {
+            "title": "Target Reps",
+            "type": "integer"
+          },
+          "target_sets": {
+            "title": "Target Sets",
+            "type": "integer"
+          },
+          "target_weight": {
+            "title": "Target Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "name",
+          "target_sets",
+          "target_reps",
+          "target_weight",
+          "weight_unit",
+          "notes"
+        ],
+        "title": "RoutineExerciseResponse",
+        "type": "object"
+      },
+      "RoutineListResponse": {
+        "description": "Collection response for GET /api/v1/routines.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "RoutineListResponse",
+        "type": "object"
+      },
+      "RoutineResponse": {
+        "description": "Public representation of a Kettlebell Routine template.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "default_weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Default Weight Unit",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/RoutineExerciseResponse"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "habit_id": {
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "habit_name": {
+            "title": "Habit Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_archived": {
+            "title": "Is Archived",
+            "type": "boolean"
+          },
+          "last_completed_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Completed Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "total_completions": {
+            "title": "Total Completions",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "habit_id",
+          "habit_name",
+          "name",
+          "description",
+          "default_weight_unit",
+          "is_archived",
+          "total_completions",
+          "last_completed_date",
+          "created_at",
+          "updated_at",
+          "exercises"
+        ],
+        "title": "RoutineResponse",
+        "type": "object"
+      },
+      "RoutineSessionCreate": {
+        "additionalProperties": false,
+        "description": "Append-only request payload for completing a guided Kettlebell Routine workout.",
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseCreate"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "exercises"
+        ],
+        "title": "RoutineSessionCreate",
+        "type": "object"
+      },
+      "RoutineSessionCreatedResponse": {
+        "description": "Response returned after persisting an immutable Kettlebell workout Session/Log.",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionLogResponse"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakSummaryResponse"
+          },
+          "workout": {
+            "$ref": "#/components/schemas/KettlebellWorkoutSummaryResponse"
+          }
+        },
+        "required": [
+          "session",
+          "workout",
+          "streak"
+        ],
+        "title": "RoutineSessionCreatedResponse",
+        "type": "object"
+      },
+      "RoutineUpdate": {
+        "additionalProperties": false,
+        "description": "Partial update payload for modifying a Routine template and/or exercise list.",
+        "properties": {
+          "default_weight_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "kg",
+                  "lb"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Weight Unit"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "exercises": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RoutineExerciseInput"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercises"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "RoutineUpdate",
+        "type": "object"
+      },
       "SessionLogCreate": {
         "additionalProperties": false,
         "description": "Append-only request payload for recording a new immutable Session/Log.",
@@ -776,6 +1599,255 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VolumeTrendPointResponse": {
+        "description": "Chronological workout data point with session and running cumulative volume.",
+        "properties": {
+          "cumulative_volume": {
+            "title": "Cumulative Volume",
+            "type": "number"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "routine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Id"
+          },
+          "routine_name": {
+            "title": "Routine Name",
+            "type": "string"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "session_volume": {
+            "title": "Session Volume",
+            "type": "number"
+          },
+          "total_reps": {
+            "title": "Total Reps",
+            "type": "integer"
+          },
+          "total_sets": {
+            "title": "Total Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "session_id",
+          "local_date",
+          "routine_id",
+          "routine_name",
+          "session_volume",
+          "cumulative_volume",
+          "total_reps",
+          "total_sets"
+        ],
+        "title": "VolumeTrendPointResponse",
+        "type": "object"
+      },
+      "WorkoutExerciseCreate": {
+        "additionalProperties": false,
+        "description": "Performed exercise with one or more completed sets.",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "routine_exercise_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Exercise Id"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSetCreate"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "sets"
+        ],
+        "title": "WorkoutExerciseCreate",
+        "type": "object"
+      },
+      "WorkoutExerciseResponse": {
+        "description": "Normalized performed exercise summary.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "routine_exercise_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routine Exercise Id"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutSetResponse"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "total_reps": {
+            "title": "Total Reps",
+            "type": "integer"
+          },
+          "total_sets": {
+            "title": "Total Sets",
+            "type": "integer"
+          },
+          "total_volume_kg": {
+            "title": "Total Volume Kg",
+            "type": "number"
+          },
+          "total_volume_lb": {
+            "title": "Total Volume Lb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "routine_exercise_id",
+          "notes",
+          "sets",
+          "total_sets",
+          "total_reps",
+          "total_volume_kg",
+          "total_volume_lb"
+        ],
+        "title": "WorkoutExerciseResponse",
+        "type": "object"
+      },
+      "WorkoutSetCreate": {
+        "additionalProperties": false,
+        "description": "Single performed set logged during a guided Kettlebell workout.",
+        "properties": {
+          "reps": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Reps",
+            "type": "integer"
+          },
+          "weight": {
+            "minimum": 0.0,
+            "title": "Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "default": "kg",
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reps",
+          "weight"
+        ],
+        "title": "WorkoutSetCreate",
+        "type": "object"
+      },
+      "WorkoutSetResponse": {
+        "description": "Normalized performed set metrics in kg and lb.",
+        "properties": {
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "set_number": {
+            "title": "Set Number",
+            "type": "integer"
+          },
+          "volume_kg": {
+            "title": "Volume Kg",
+            "type": "number"
+          },
+          "volume_lb": {
+            "title": "Volume Lb",
+            "type": "number"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "set_number",
+          "reps",
+          "weight",
+          "weight_unit",
+          "volume_kg",
+          "volume_lb"
+        ],
+        "title": "WorkoutSetResponse",
         "type": "object"
       }
     }
@@ -1423,6 +2495,482 @@
         "summary": "Get Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/kettlebell/history": {
+      "get": {
+        "description": "Retrieve actor-scoped Kettlebell workout history and cumulative volume trends.",
+        "operationId": "get_kettlebell_history_api_v1_kettlebell_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "routine_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Routine Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "habit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Habit Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "display_unit",
+            "required": false,
+            "schema": {
+              "default": "kg",
+              "enum": [
+                "kg",
+                "lb"
+              ],
+              "title": "Display Unit",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KettlebellHistoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Kettlebell History",
+        "tags": [
+          "kettlebell"
+        ]
+      }
+    },
+    "/api/v1/routines": {
+      "get": {
+        "description": "List Kettlebell Routines scoped to the active actor.",
+        "operationId": "list_routines_api_v1_routines_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Archived",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "habit_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Routines",
+        "tags": [
+          "routines"
+        ]
+      },
+      "post": {
+        "description": "Create a reusable Kettlebell Routine template.",
+        "operationId": "create_routine_api_v1_routines_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Routine",
+        "tags": [
+          "routines"
+        ]
+      }
+    },
+    "/api/v1/routines/{routine_id}": {
+      "get": {
+        "description": "Retrieve a Routine template along with inline previous-session performance.",
+        "operationId": "get_routine_api_v1_routines__routine_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Routine",
+        "tags": [
+          "routines"
+        ]
+      },
+      "patch": {
+        "description": "Update a Routine template's metadata or ordered exercises.",
+        "operationId": "update_routine_api_v1_routines__routine_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Routine",
+        "tags": [
+          "routines"
+        ]
+      }
+    },
+    "/api/v1/routines/{routine_id}/archive": {
+      "post": {
+        "description": "Archive a Routine template while preserving historical workout logs.",
+        "operationId": "archive_routine_api_v1_routines__routine_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Routine",
+        "tags": [
+          "routines"
+        ]
+      }
+    },
+    "/api/v1/routines/{routine_id}/restore": {
+      "post": {
+        "description": "Restore an archived Routine template back to active status.",
+        "operationId": "restore_routine_api_v1_routines__routine_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "title": "Routine Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineDetailResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Routine",
+        "tags": [
+          "routines"
+        ]
+      }
+    },
+    "/api/v1/routines/{routine_id}/sessions": {
+      "post": {
+        "description": "Record a completed guided Kettlebell workout as an immutable Session/Log.",
+        "operationId": "complete_routine_session_api_v1_routines__routine_id__sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "routine_id",
+            "required": true,
+            "schema": {
+              "title": "Routine Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineSessionCreatedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Routine Session",
+        "tags": [
+          "kettlebell"
         ]
       }
     },

@@ -2,6 +2,7 @@ import {
   AlertCircle,
   CalendarCheck2,
   CheckCircle2,
+  Dumbbell,
   History,
   ListChecks,
   RefreshCw,
@@ -13,10 +14,11 @@ import { Button } from "./components/ui/button";
 import { TodayDashboard } from "./features/dashboard/TodayDashboard";
 import { HabitsView } from "./features/habits/HabitsView";
 import { HistoryView } from "./features/history/HistoryView";
+import { RoutinesView } from "./features/routines/RoutinesView";
 import { getLocalIsoDate } from "./lib/date";
 import { cn } from "./lib/utils";
 
-type NavTab = "today" | "habits" | "history";
+type NavTab = "today" | "routines" | "habits" | "history";
 
 const NAV_ITEMS: ReadonlyArray<{
   id: NavTab;
@@ -24,6 +26,7 @@ const NAV_ITEMS: ReadonlyArray<{
   icon: typeof CalendarCheck2;
 }> = [
   { id: "today", label: "Today", icon: CalendarCheck2 },
+  { id: "routines", label: "Routines", icon: Dumbbell },
   { id: "habits", label: "Habits", icon: ListChecks },
   { id: "history", label: "History", icon: History },
 ];
@@ -134,6 +137,10 @@ export function App() {
           <TodayDashboard asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
         ) : null}
 
+        {activeTab === "routines" ? (
+          <RoutinesView asOfDate={asOfDate} onNavigateToHabits={() => setActiveTab("habits")} />
+        ) : null}
+
         {activeTab === "habits" ? <HabitsView asOfDate={asOfDate} /> : null}
 
         {activeTab === "history" ? <HistoryView asOfDate={asOfDate} /> : null}
@@ -143,7 +150,7 @@ export function App() {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-sm md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-2 py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

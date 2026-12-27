@@ -3,20 +3,31 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ApiError,
   archiveHabit,
+  archiveRoutine,
+  completeRoutineSession,
   createApiClient,
   createHabit,
+  createRoutine,
   type DashboardResponse,
   fetchDashboard,
   fetchHabits,
   fetchHealth,
+  fetchKettlebellHistory,
+  fetchRoutine,
+  fetchRoutines,
   fetchSessions,
   type Habit,
   type HealthResponse,
+  type KettlebellHistoryResponse,
   logSession,
+  type RoutineDetail,
+  type RoutineSessionCreatedResponse,
   resolveApiBaseUrl,
   restoreHabit,
+  restoreRoutine,
   type SessionLogCreatedResponse,
   updateHabit,
+  updateRoutine,
 } from "../api/client";
 import { invalidateHabitDomainQueries, queryKeys } from "../api/queries";
 import type { paths } from "../api/schema";
@@ -277,7 +288,7 @@ describe("API client", () => {
     }
   });
 
-  it("invalidates dashboard, habits, and sessions query caches together", async () => {
+  it("invalidates dashboard, habits, sessions, routines, and kettlebellHistory caches together", async () => {
     const queryClient = new QueryClient();
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
 
@@ -286,5 +297,236 @@ describe("API client", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.dashboardAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.habitsAll });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.sessionsAll });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.routinesAll });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.kettlebellHistoryAll });
+  });
+
+  it("invokes all Routine and Kettlebell API helpers with serialized params and typed responses", async () => {
+    const sampleRoutine: RoutineDetail = {
+      id: "routine-1",
+      habit_id: "habit-kb",
+      habit_name: "Kettlebell Practice",
+      name: "Simple & Sinister",
+      description: "Swings and get-ups",
+      default_weight_unit: "kg",
+      is_archived: false,
+      total_completions: 1,
+      last_completed_date: "2026-12-26",
+      created_at: "2026-12-26T08:00:00Z",
+      updated_at: "2026-12-26T08:00:00Z",
+      exercises: [
+        {
+          id: "ex-1",
+          position: 0,
+          name: "Two-Hand Swings",
+          target_sets: 5,
+          target_reps: 10,
+          target_weight: 24,
+          weight_unit: "kg",
+          notes: null,
+        },
+      ],
+      previous_session: null,
+    };
+
+    const createdWorkout: RoutineSessionCreatedResponse = {
+      session: {
+        id: "session-kb-1",
+        habit_id: "habit-kb",
+        habit_name: "Kettlebell Practice",
+        habit_domain: "kettlebell",
+        habit_is_archived: false,
+        logged_at: "2026-12-26T14:00:00Z",
+        local_date: "2026-12-26",
+        quantity: 240,
+        unit: "kg",
+        notes: "Crisp sets",
+        payload_json: { kind: "kettlebell_workout", routine_id: "routine-1" },
+      },
+      workout: {
+        session_id: "session-kb-1",
+        habit_id: "habit-kb",
+        habit_name: "Kettlebell Practice",
+        routine_id: "routine-1",
+        routine_name: "Simple & Sinister",
+        local_date: "2026-12-26",
+        logged_at: "2026-12-26T14:00:00Z",
+        notes: "Crisp sets",
+        total_sets: 1,
+        total_reps: 10,
+        total_volume_kg: 240,
+        total_volume_lb: 529.11,
+        display_unit: "kg",
+        display_volume: 240,
+        exercises: [],
+      },
+      streak: sampleHabit.streak,
+    };
+
+    const sampleHistory: KettlebellHistoryResponse = {
+      display_unit: "lb",
+      total_sessions: 1,
+      total_sets: 1,
+      total_reps: 10,
+      cumulative_volume: 529.11,
+      cumulative_volume_kg: 240,
+      cumulative_volume_lb: 529.11,
+      trend_points: [
+        {
+          session_id: "session-kb-1",
+          local_date: "2026-12-26",
+          routine_id: "routine-1",
+          routine_name: "Simple & Sinister",
+          session_volume: 529.11,
+          cumulative_volume: 529.11,
+          total_reps: 10,
+          total_sets: 1,
+        },
+      ],
+      items: [createdWorkout.workout],
+    };
+
+    const calls: string[] = [];
+    const mockFetch = vi.fn<typeof fetch>(async (input) => {
+      const request = input instanceof Request ? input : new Request(input);
+      calls.push(`${request.method} ${request.url}`);
+
+      if (request.url.includes("/api/v1/kettlebell/history")) {
+        return jsonResponse(sampleHistory, 200);
+      }
+      if (request.url.includes("/api/v1/routines/routine-1/sessions")) {
+        return jsonResponse(createdWorkout, 201);
+      }
+      if (request.method === "GET" && request.url.includes("/api/v1/routines?")) {
+        return jsonResponse({ items: [sampleRoutine], total: 1 }, 200);
+      }
+      if (request.method === "POST" && request.url.endsWith("/api/v1/routines")) {
+        return jsonResponse(sampleRoutine, 201);
+      }
+      return jsonResponse(sampleRoutine, 200);
+    });
+
+    const client = createApiClient({ baseUrl: "http://localhost:8000", fetch: mockFetch });
+
+    const list = await fetchRoutines({ include_archived: true, habit_id: "habit-kb" }, client);
+    expect(list.total).toBe(1);
+
+    const detail = await fetchRoutine("routine-1", client);
+    expect(detail.id).toBe("routine-1");
+
+    const created = await createRoutine(
+      {
+        habit_id: "habit-kb",
+        name: "Simple & Sinister",
+        default_weight_unit: "kg",
+        exercises: [
+          {
+            name: "Two-Hand Swings",
+            target_sets: 5,
+            target_reps: 10,
+            target_weight: 24,
+            weight_unit: "kg",
+          },
+        ],
+      },
+      client,
+    );
+    expect(created.name).toBe("Simple & Sinister");
+
+    await updateRoutine("routine-1", { name: "S&S Updated" }, client);
+    await archiveRoutine("routine-1", client);
+    await restoreRoutine("routine-1", client);
+
+    const completed = await completeRoutineSession(
+      "routine-1",
+      {
+        local_date: "2026-12-26",
+        notes: "Crisp sets",
+        exercises: [
+          {
+            name: "Two-Hand Swings",
+            sets: [{ reps: 10, weight: 24, weight_unit: "kg" }],
+          },
+        ],
+      },
+      { as_of_date: "2026-12-26" },
+      client,
+    );
+    expect(completed.workout.total_volume_kg).toBe(240);
+
+    const history = await fetchKettlebellHistory(
+      { routine_id: "routine-1", display_unit: "lb", limit: 20 },
+      client,
+    );
+    expect(history.display_unit).toBe("lb");
+    expect(history.cumulative_volume).toBe(529.11);
+
+    expect(calls).toEqual([
+      "GET http://localhost:8000/api/v1/routines?include_archived=true&habit_id=habit-kb",
+      "GET http://localhost:8000/api/v1/routines/routine-1",
+      "POST http://localhost:8000/api/v1/routines",
+      "PATCH http://localhost:8000/api/v1/routines/routine-1",
+      "POST http://localhost:8000/api/v1/routines/routine-1/archive",
+      "POST http://localhost:8000/api/v1/routines/routine-1/restore",
+      "POST http://localhost:8000/api/v1/routines/routine-1/sessions?as_of_date=2026-12-26",
+      "GET http://localhost:8000/api/v1/kettlebell/history?routine_id=routine-1&display_unit=lb&limit=20",
+    ]);
+  });
+
+  it("surfaces ApiError on 404, 409, and 422 for Routine and Kettlebell endpoints", async () => {
+    const notFoundClient = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async () =>
+        jsonResponse({ detail: "Routine 'missing' not found." }, 404),
+      ),
+    });
+    await expect(fetchRoutine("missing", notFoundClient)).rejects.toMatchObject({
+      name: "ApiError",
+      status: 404,
+      message: "Routine 'missing' not found.",
+    });
+
+    const conflictClient = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async () =>
+        jsonResponse({ detail: "Cannot log a workout for archived routine 'r1'." }, 409),
+      ),
+    });
+    await expect(
+      completeRoutineSession(
+        "r1",
+        {
+          exercises: [{ name: "Swings", sets: [{ reps: 10, weight: 24, weight_unit: "kg" }] }],
+        },
+        undefined,
+        conflictClient,
+      ),
+    ).rejects.toMatchObject({
+      name: "ApiError",
+      status: 409,
+      message: "Cannot log a workout for archived routine 'r1'.",
+    });
+
+    const validationClient = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async () =>
+        jsonResponse({ detail: [{ msg: "List should have at least 1 item" }] }, 422),
+      ),
+    });
+    await expect(
+      createRoutine(
+        {
+          habit_id: "habit-kb",
+          name: "Empty",
+          default_weight_unit: "kg",
+          exercises: [],
+        },
+        validationClient,
+      ),
+    ).rejects.toMatchObject({
+      name: "ApiError",
+      status: 422,
+      message: "List should have at least 1 item",
+    });
   });
 });
