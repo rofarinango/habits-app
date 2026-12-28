@@ -6,7 +6,7 @@ A personal, API-first, mobile-friendly habit-building system combining guided da
 
 All architecture, scope, and domain terminology align with the project constitution under `specs/`:
 
-- [Product Vision](./specs/VISION.md)
+- [Product Vision (v0.1)](./specs/vision0.1/VISION.md)
 - [Project Mission](./specs/mission.md) — Core Engagement Loop, v1 pillars, non-goals, and canonical domain glossary (`Habit`, `Routine`, `Session/Log`, `Streak`, `Achievement`)
 - [Technical Stack & Engineering Standards](./specs/tech-stack.md)
 - [Project Roadmap](./specs/roadmap.md)
