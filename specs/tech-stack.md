@@ -1,6 +1,6 @@
 # Technical Stack & Engineering Standards
 
-> Grounded in [VISION.md](./VISION.md), [mission.md](./mission.md), and confirmed architectural, testing, CI/CD, and Git workflow decisions.
+> Grounded in [VISION.md](./vision0.1/VISION.md), [mission.md](./mission.md), and confirmed architectural, testing, CI/CD, and Git workflow decisions.
 
 ## 1. Core Stack & Architecture
 

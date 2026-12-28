@@ -1,6 +1,6 @@
 # Project Mission
 
-> Seeded from [VISION.md](./VISION.md) and confirmed project scope decisions. All specifications, architecture decisions, and implementation work must align with the goals, boundaries, and domain terminology defined here.
+> Seeded from [VISION.md](./vision0.1/VISION.md) and confirmed project scope decisions. All specifications, architecture decisions, and implementation work must align with the goals, boundaries, and domain terminology defined here.
 
 ## 1. Mission & Problem Statement
 

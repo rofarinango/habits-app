@@ -1,6 +1,6 @@
 # Project Roadmap
 
-> Derived from [VISION.md](./VISION.md), [mission.md](./mission.md), and [tech-stack.md](./tech-stack.md). Organized strictly into high-level phases (without nested task groups), aligned with our no-direct-commits-to-`main` branch workflow (local-first now, GitHub PRs and branch protection once a remote is connected).
+> Derived from [VISION.md](./vision0.1/VISION.md), [mission.md](./mission.md), and [tech-stack.md](./tech-stack.md). Organized strictly into high-level phases (without nested task groups), aligned with our no-direct-commits-to-`main` branch workflow (local-first now, GitHub PRs and branch protection once a remote is connected).
 
 ## Release Target
 
