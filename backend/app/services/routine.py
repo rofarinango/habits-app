@@ -15,6 +15,7 @@ from app.schemas.routine import (
     PreviousWorkoutSummaryResponse,
     RoutineCreate,
     RoutineDetailResponse,
+    RoutineExerciseInput,
     RoutineExerciseResponse,
     RoutineListResponse,
     RoutineResponse,
@@ -26,6 +27,11 @@ from app.services.kettlebell import (
     PreviousWorkoutSummary,
     extract_previous_workout,
     is_kettlebell_workout_log,
+)
+from app.services.kettlebell_catalog import (
+    get_form_cues,
+    is_valid_animation_key,
+    resolve_animation_key,
 )
 
 
@@ -90,21 +96,35 @@ def _compute_completion_stats(
     return len(matching), last_date
 
 
+def _validate_exercise_animation_keys(exercises: Sequence[RoutineExerciseInput]) -> None:
+    for exercise in exercises:
+        if exercise.animation_key is not None and not is_valid_animation_key(
+            exercise.animation_key
+        ):
+            msg = f"Unknown animation_key '{exercise.animation_key}'."
+            raise RoutineValidationError(msg)
+
+
 def _to_exercise_responses(exercises: Sequence[RoutineExercise]) -> list[RoutineExerciseResponse]:
     ordered = sorted(exercises, key=lambda ex: ex.position)
-    return [
-        RoutineExerciseResponse(
-            id=ex.id,
-            position=ex.position,
-            name=ex.name,
-            target_sets=ex.target_sets,
-            target_reps=ex.target_reps,
-            target_weight=ex.target_weight,
-            weight_unit=cast(WeightUnit, ex.weight_unit),
-            notes=ex.notes,
+    responses: list[RoutineExerciseResponse] = []
+    for ex in ordered:
+        resolved_key = resolve_animation_key(ex.name, explicit_key=ex.animation_key)
+        responses.append(
+            RoutineExerciseResponse(
+                id=ex.id,
+                position=ex.position,
+                name=ex.name,
+                target_sets=ex.target_sets,
+                target_reps=ex.target_reps,
+                target_weight=ex.target_weight,
+                weight_unit=cast(WeightUnit, ex.weight_unit),
+                animation_key=resolved_key,
+                form_cues=list(get_form_cues(resolved_key)),
+                notes=ex.notes,
+            )
         )
-        for ex in ordered
-    ]
+    return responses
 
 
 def to_routine_response(routine: Routine, logs: Sequence[SessionLog]) -> RoutineResponse:
@@ -170,6 +190,8 @@ def create_routine(
         msg = f"Cannot create a routine for archived habit '{habit.id}'."
         raise RoutineConflictError(msg)
 
+    _validate_exercise_animation_keys(payload.exercises)
+
     routine = Routine(
         actor_id=actor_id,
         habit_id=habit.id,
@@ -184,6 +206,7 @@ def create_routine(
                 target_reps=ex.target_reps,
                 target_weight=ex.target_weight,
                 weight_unit=ex.weight_unit,
+                animation_key=ex.animation_key,
                 notes=ex.notes,
             )
             for idx, ex in enumerate(payload.exercises)
@@ -268,6 +291,7 @@ def update_routine(
         if not payload.exercises:
             msg = "exercises must contain at least one exercise."
             raise RoutineValidationError(msg)
+        _validate_exercise_animation_keys(payload.exercises)
         routine.exercises = [
             RoutineExercise(
                 position=idx,
@@ -276,6 +300,7 @@ def update_routine(
                 target_reps=ex.target_reps,
                 target_weight=ex.target_weight,
                 weight_unit=ex.weight_unit,
+                animation_key=ex.animation_key,
                 notes=ex.notes,
             )
             for idx, ex in enumerate(payload.exercises)

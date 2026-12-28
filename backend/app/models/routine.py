@@ -79,6 +79,7 @@ class RoutineExercise(Base):
     target_reps: Mapped[int] = mapped_column(Integer, nullable=False)
     target_weight: Mapped[float] = mapped_column(Float, nullable=False)
     weight_unit: Mapped[str] = mapped_column(String(8), nullable=False, default="kg")
+    animation_key: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
 
     routine: Mapped[Routine] = relationship(back_populates="exercises")

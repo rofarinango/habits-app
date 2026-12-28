@@ -13,6 +13,7 @@ async def test_dashboard_empty_state(client: AsyncClient) -> None:
         "total_active_habits": 0,
         "scheduled_today_count": 0,
         "completed_today_count": 0,
+        "today_workout_minutes": 0,
     }
     assert body["today_habits"] == []
     assert body["active_books"] == []
@@ -90,6 +91,7 @@ async def test_dashboard_aggregates_schedule_progress_streaks_and_ordering(
         "total_active_habits": 3,
         "scheduled_today_count": 2,
         "completed_today_count": 1,
+        "today_workout_minutes": 0,
     }
 
     # Ordering: scheduled+pending -> scheduled+completed -> rest day

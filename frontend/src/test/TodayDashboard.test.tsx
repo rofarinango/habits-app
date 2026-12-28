@@ -44,6 +44,7 @@ const populatedDashboard: DashboardResponse = {
     total_active_habits: 2,
     scheduled_today_count: 1,
     completed_today_count: 0,
+    today_workout_minutes: 20,
   },
   today_habits: [
     {
@@ -158,6 +159,7 @@ describe("TodayDashboard", () => {
         total_active_habits: 0,
         scheduled_today_count: 0,
         completed_today_count: 0,
+        today_workout_minutes: 0,
       },
       today_habits: [],
       active_books: [],
@@ -221,6 +223,7 @@ describe("TodayDashboard", () => {
 
     expect(await screen.findByText("Daily Reading")).toBeInTheDocument();
     expect(screen.getByText("0 / 1")).toBeInTheDocument();
+    expect(screen.getByText("20 min")).toBeInTheDocument();
     expect(screen.getByText("3d streak")).toBeInTheDocument();
     expect(screen.getByText("Best 7d")).toBeInTheDocument();
     expect(screen.getByText("Today: 10 / 20 pages")).toBeInTheDocument();

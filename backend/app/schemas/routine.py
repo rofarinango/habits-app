@@ -18,6 +18,7 @@ class RoutineExerciseInput(BaseModel):
     target_reps: int = Field(ge=1, le=500)
     target_weight: float = Field(ge=0)
     weight_unit: WeightUnit = "kg"
+    animation_key: str | None = Field(default=None, max_length=64)
     notes: str | None = Field(default=None, max_length=500)
 
     @field_validator("name")
@@ -29,9 +30,9 @@ class RoutineExerciseInput(BaseModel):
             raise ValueError(msg)
         return cleaned
 
-    @field_validator("notes")
+    @field_validator("animation_key", "notes")
     @classmethod
-    def _strip_notes(cls, value: str | None) -> str | None:
+    def _strip_optional_text(cls, value: str | None) -> str | None:
         if value is None:
             return None
         cleaned = value.strip()
@@ -48,6 +49,8 @@ class RoutineExerciseResponse(BaseModel):
     target_reps: int
     target_weight: float
     weight_unit: WeightUnit
+    animation_key: str | None = None
+    form_cues: list[str] = Field(default_factory=list)
     notes: str | None
 
 

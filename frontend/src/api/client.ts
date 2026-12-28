@@ -44,6 +44,13 @@ export type KettlebellWorkoutSummary = components["schemas"]["KettlebellWorkoutS
 export type RoutineSessionCreatedResponse = components["schemas"]["RoutineSessionCreatedResponse"];
 export type VolumeTrendPoint = components["schemas"]["VolumeTrendPointResponse"];
 export type KettlebellHistoryResponse = components["schemas"]["KettlebellHistoryResponse"];
+export type KettlebellExerciseCatalogItem = components["schemas"]["KettlebellExerciseCatalogItem"];
+export type KettlebellExerciseCatalogResponse =
+  components["schemas"]["KettlebellExerciseCatalogResponse"];
+export type GeneratedDailyWorkoutExercise = components["schemas"]["GeneratedDailyWorkoutExercise"];
+export type GeneratedDailyWorkout = components["schemas"]["GeneratedDailyWorkoutResponse"];
+export type DailyWorkoutSessionCreate = components["schemas"]["DailyWorkoutSessionCreate"];
+export type WorkoutSource = NonNullable<KettlebellWorkoutSummary["source"]>;
 
 export type BookStatus = components["schemas"]["BookResponse"]["status"];
 export type ReadingUnit = components["schemas"]["ReadingSessionCreate"]["unit"];
@@ -97,6 +104,12 @@ export interface FetchKettlebellHistoryParams {
   to_date?: string;
   display_unit?: WeightUnit;
   limit?: number;
+}
+
+export interface FetchDailyKettlebellWorkoutParams {
+  duration_minutes?: number;
+  local_date?: string;
+  weight_unit?: WeightUnit;
 }
 
 export interface FetchBooksParams {
@@ -393,6 +406,35 @@ export async function fetchKettlebellHistory(
     params: params ? { query: params } : undefined,
   });
   return assertOk(result, "Fetch kettlebell history");
+}
+
+export async function fetchKettlebellExercises(
+  client: ApiClient = apiClient,
+): Promise<KettlebellExerciseCatalogResponse> {
+  const result = await client.GET("/api/v1/kettlebell/exercises");
+  return assertOk(result, "Fetch kettlebell exercise catalog");
+}
+
+export async function fetchDailyKettlebellWorkout(
+  params?: FetchDailyKettlebellWorkoutParams,
+  client: ApiClient = apiClient,
+): Promise<GeneratedDailyWorkout> {
+  const result = await client.GET("/api/v1/kettlebell/daily-workout", {
+    params: params ? { query: params } : undefined,
+  });
+  return assertOk(result, "Fetch daily kettlebell workout");
+}
+
+export async function completeDailyKettlebellWorkout(
+  body: DailyWorkoutSessionCreate,
+  params?: FetchDashboardParams,
+  client: ApiClient = apiClient,
+): Promise<RoutineSessionCreatedResponse> {
+  const result = await client.POST("/api/v1/kettlebell/daily-workout/sessions", {
+    params: params ? { query: params } : undefined,
+    body,
+  });
+  return assertOk(result, "Complete daily kettlebell workout");
 }
 
 export async function fetchBooks(

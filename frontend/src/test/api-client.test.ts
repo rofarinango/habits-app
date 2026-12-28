@@ -7,6 +7,7 @@ import {
   archiveHabit,
   archiveRoutine,
   type Book,
+  completeDailyKettlebellWorkout,
   completeRoutineSession,
   createApiClient,
   createBook,
@@ -16,16 +17,20 @@ import {
   fetchAchievements,
   fetchBook,
   fetchBooks,
+  fetchDailyKettlebellWorkout,
   fetchDashboard,
   fetchHabits,
   fetchHealth,
+  fetchKettlebellExercises,
   fetchKettlebellHistory,
   fetchReadingHistory,
   fetchRoutine,
   fetchRoutines,
   fetchSessions,
+  type GeneratedDailyWorkout,
   type Habit,
   type HealthResponse,
+  type KettlebellExerciseCatalogResponse,
   type KettlebellHistoryResponse,
   logReadingSession,
   logSession,
@@ -159,6 +164,7 @@ describe("API client", () => {
         total_active_habits: 1,
         scheduled_today_count: 1,
         completed_today_count: 1,
+        today_workout_minutes: 0,
       },
       today_habits: [],
       active_books: [],
@@ -372,6 +378,8 @@ describe("API client", () => {
         habit_name: "Kettlebell Practice",
         routine_id: "routine-1",
         routine_name: "Simple & Sinister",
+        source: "routine",
+        duration_minutes: null,
         local_date: "2026-12-26",
         logged_at: "2026-12-26T14:00:00Z",
         notes: "Crisp sets",
@@ -755,5 +763,142 @@ describe("API client", () => {
     expect(seenUrl).toBe(
       "GET http://localhost:8000/api/v1/achievements?category=volume&status=unlocked&display_unit=lb&as_of_date=2026-12-26",
     );
+  });
+
+  it("calls Kettlebell exercise catalog, daily workout generator, and daily session endpoints", async () => {
+    const catalogPayload: KettlebellExerciseCatalogResponse = {
+      total: 1,
+      items: [
+        {
+          animation_key: "two_hand_swing",
+          name: "Two-Hand Kettlebell Swing",
+          movement_pattern: "hinge",
+          default_reps: 15,
+          default_weight_kg: 16,
+          default_weight_lb: 35,
+          form_cues: ["Hinge cleanly at the hips.", "Snap hips forward to chest height."],
+        },
+      ],
+    };
+
+    const dailyPayload: GeneratedDailyWorkout = {
+      workout_key: "kb-daily-2026-12-27-20m",
+      local_date: "2026-12-27",
+      duration_minutes: 20,
+      estimated_duration_minutes: 20,
+      focus_slug: "hinge_power",
+      focus_title: "Hinge & Power",
+      name: "Daily Kettlebell — Hinge & Power (20 min)",
+      description: "Posterior-chain power and crisp hip hinge conditioning.",
+      weight_unit: "kg",
+      exercises: [
+        {
+          position: 0,
+          name: "Two-Hand Kettlebell Swing",
+          animation_key: "two_hand_swing",
+          movement_pattern: "hinge",
+          target_sets: 4,
+          target_reps: 15,
+          target_weight: 16,
+          weight_unit: "kg",
+          estimated_minutes: 5,
+          form_cues: ["Hinge cleanly at the hips.", "Snap hips forward to chest height."],
+        },
+      ],
+    };
+
+    const completedPayload: RoutineSessionCreatedResponse = {
+      session: {
+        id: "sess-daily-1",
+        habit_id: "habit-kb",
+        habit_name: "Kettlebell Training",
+        habit_domain: "kettlebell",
+        habit_is_archived: false,
+        logged_at: "2026-12-27T12:00:00Z",
+        local_date: "2026-12-27",
+        quantity: 240,
+        unit: "kg",
+        notes: null,
+        payload_json: {
+          kind: "kettlebell_workout",
+          source: "daily_generated",
+          duration_minutes: 20,
+        },
+      },
+      workout: {
+        session_id: "sess-daily-1",
+        habit_id: "habit-kb",
+        habit_name: "Kettlebell Training",
+        routine_id: null,
+        routine_name: dailyPayload.name,
+        source: "daily_generated",
+        duration_minutes: 20,
+        local_date: "2026-12-27",
+        logged_at: "2026-12-27T12:00:00Z",
+        notes: null,
+        total_sets: 1,
+        total_reps: 15,
+        total_volume_kg: 240,
+        total_volume_lb: 529.11,
+        display_unit: "kg",
+        display_volume: 240,
+        exercises: [],
+      },
+      streak: sampleHabit.streak,
+      newly_unlocked_achievements: [],
+    };
+
+    const calls: string[] = [];
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetch: vi.fn<typeof fetch>(async (input) => {
+        const request = input instanceof Request ? input : new Request(input);
+        calls.push(`${request.method} ${request.url}`);
+        if (request.url.includes("/kettlebell/exercises")) {
+          return jsonResponse(catalogPayload, 200);
+        }
+        if (request.url.includes("/kettlebell/daily-workout/sessions")) {
+          return jsonResponse(completedPayload, 201);
+        }
+        return jsonResponse(dailyPayload, 200);
+      }),
+    });
+
+    const catalog = await fetchKettlebellExercises(client);
+    expect(catalog.total).toBe(1);
+    expect(catalog.items[0]?.animation_key).toBe("two_hand_swing");
+
+    const daily = await fetchDailyKettlebellWorkout(
+      { duration_minutes: 20, local_date: "2026-12-27", weight_unit: "kg" },
+      client,
+    );
+    expect(daily.workout_key).toBe("kb-daily-2026-12-27-20m");
+
+    const completed = await completeDailyKettlebellWorkout(
+      {
+        habit_id: "habit-kb",
+        duration_minutes: 20,
+        workout_name: daily.name,
+        workout_key: daily.workout_key,
+        weight_unit: "kg",
+        local_date: "2026-12-27",
+        exercises: [
+          {
+            name: "Two-Hand Kettlebell Swing",
+            sets: [{ reps: 15, weight: 16, weight_unit: "kg" }],
+          },
+        ],
+      },
+      { as_of_date: "2026-12-27" },
+      client,
+    );
+    expect(completed.workout.source).toBe("daily_generated");
+    expect(completed.workout.duration_minutes).toBe(20);
+
+    expect(calls).toEqual([
+      "GET http://localhost:8000/api/v1/kettlebell/exercises",
+      "GET http://localhost:8000/api/v1/kettlebell/daily-workout?duration_minutes=20&local_date=2026-12-27&weight_unit=kg",
+      "POST http://localhost:8000/api/v1/kettlebell/daily-workout/sessions?as_of_date=2026-12-27",
+    ]);
   });
 });

@@ -6,7 +6,7 @@ from sqlalchemy import inspect, text
 from app.db.session import create_engine_for_url
 from tests.conftest import build_alembic_config
 
-HEAD_REVISION = "0005_achievement_unlocks"
+HEAD_REVISION = "0006_routine_exercise_animation_key"
 EXPECTED_HEAD_TABLES = {
     "alembic_version",
     "habits",
@@ -70,8 +70,8 @@ def test_alembic_upgrade_head_creates_core_and_routine_tables(tmp_path: Path) ->
         assert routine_fks[0]["referred_table"] == "habits"
         assert routine_fks[0]["options"].get("ondelete") == "RESTRICT"
 
-        exercise_columns = {col["name"] for col in inspector.get_columns("routine_exercises")}
-        assert exercise_columns == {
+        exercise_col_info = {col["name"]: col for col in inspector.get_columns("routine_exercises")}
+        assert set(exercise_col_info) == {
             "id",
             "routine_id",
             "position",
@@ -80,8 +80,10 @@ def test_alembic_upgrade_head_creates_core_and_routine_tables(tmp_path: Path) ->
             "target_reps",
             "target_weight",
             "weight_unit",
+            "animation_key",
             "notes",
         }
+        assert exercise_col_info["animation_key"]["nullable"] is True
         exercise_indexes = {idx["name"] for idx in inspector.get_indexes("routine_exercises")}
         assert {
             "ix_routine_exercises_routine_id",
@@ -159,6 +161,15 @@ def test_alembic_downgrade_steps_and_reupgrade_head_is_reversible(tmp_path: Path
     alembic_cfg = build_alembic_config(database_url)
 
     command.upgrade(alembic_cfg, "head")
+    command.downgrade(alembic_cfg, "0005_achievement_unlocks")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        exercise_columns = {col["name"] for col in inspect(engine).get_columns("routine_exercises")}
+        assert "animation_key" not in exercise_columns
+    finally:
+        engine.dispose()
+
     command.downgrade(alembic_cfg, "0004_reading_books")
 
     engine = create_engine_for_url(database_url)
@@ -219,6 +230,91 @@ def test_alembic_downgrade_steps_and_reupgrade_head_is_reversible(tmp_path: Path
                 text("SELECT version_num FROM alembic_version")
             ).scalars()
             assert list(revisions) == [HEAD_REVISION]
+    finally:
+        engine.dispose()
+
+
+def test_migration_0006_preserves_existing_routine_exercises_with_null_animation_key(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "migrations_0006_data.db"
+    database_url = f"sqlite:///{db_path}"
+    alembic_cfg = build_alembic_config(database_url)
+
+    command.upgrade(alembic_cfg, "0005_achievement_unlocks")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO habits (
+                        id, actor_id, name, domain, frequency_type,
+                        config_json, is_archived, created_at, updated_at
+                    )
+                    VALUES (
+                        'habit-1', 'default', 'Kettlebell Training', 'kettlebell', 'daily',
+                        '{}', 0, '2026-12-27T00:00:00Z', '2026-12-27T00:00:00Z'
+                    )
+                    """
+                )
+            )
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO routines (
+                        id, actor_id, habit_id, name, description,
+                        default_weight_unit, is_archived, created_at, updated_at
+                    )
+                    VALUES (
+                        'routine-1', 'default', 'habit-1', 'S&S', NULL,
+                        'kg', 0, '2026-12-27T00:00:00Z', '2026-12-27T00:00:00Z'
+                    )
+                    """
+                )
+            )
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO routine_exercises (
+                        id, routine_id, position, name, target_sets,
+                        target_reps, target_weight, weight_unit, notes
+                    )
+                    VALUES (
+                        'ex-1', 'routine-1', 0, 'Two-Hand Swing', 10,
+                        10, 16.0, 'kg', NULL
+                    )
+                    """
+                )
+            )
+    finally:
+        engine.dispose()
+
+    command.upgrade(alembic_cfg, "head")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        with engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT id, name, animation_key FROM routine_exercises WHERE id = 'ex-1'")
+            ).one()
+            assert row[0] == "ex-1"
+            assert row[1] == "Two-Hand Swing"
+            assert row[2] is None
+    finally:
+        engine.dispose()
+
+    command.downgrade(alembic_cfg, "0005_achievement_unlocks")
+    command.upgrade(alembic_cfg, "head")
+
+    engine = create_engine_for_url(database_url)
+    try:
+        with engine.connect() as connection:
+            row = connection.execute(
+                text("SELECT id, name, animation_key FROM routine_exercises WHERE id = 'ex-1'")
+            ).one()
+            assert row == ("ex-1", "Two-Hand Swing", None)
     finally:
         engine.dispose()
 

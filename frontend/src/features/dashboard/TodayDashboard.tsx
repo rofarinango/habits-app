@@ -106,7 +106,7 @@ export function TodayDashboard({
         </CardHeader>
 
         {dashboardQuery.isSuccess ? (
-          <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-border bg-muted/40 p-3.5">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Scheduled Done
@@ -124,7 +124,15 @@ export function TodayDashboard({
                 {dashboardQuery.data.summary.total_active_habits}
               </p>
             </div>
-            <div className="col-span-2 rounded-xl border border-border bg-muted/40 p-3.5 sm:col-span-1">
+            <div className="rounded-xl border border-border bg-muted/40 p-3.5">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Workout Today
+              </p>
+              <p className="mt-1 text-xl font-bold text-foreground">
+                {dashboardQuery.data.summary.today_workout_minutes} min
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-muted/40 p-3.5">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Recent Logs
               </p>

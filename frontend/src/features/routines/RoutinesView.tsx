@@ -2,6 +2,7 @@ import {
   AlertCircle,
   Archive,
   BarChart3,
+  Clock,
   Dumbbell,
   Pencil,
   Play,
@@ -10,7 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useId, useState } from "react";
-import type { Routine } from "../../api/client";
+import type { GeneratedDailyWorkout, Routine } from "../../api/client";
 import {
   useArchiveRoutineMutation,
   useHabitsQuery,
@@ -27,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../../components/ui/card";
+import { DailyWorkoutGeneratorCard } from "./DailyWorkoutGeneratorCard";
 import { GuidedWorkoutSession } from "./GuidedWorkoutSession";
 import { KettlebellHistoryPanel } from "./KettlebellHistoryPanel";
 import { RoutineFormDialog } from "./RoutineFormDialog";
@@ -37,7 +39,7 @@ export interface RoutinesViewProps {
   onNavigateToAchievements?: () => void;
 }
 
-type RoutinesSubView = "templates" | "history";
+type RoutinesSubView = "templates" | "daily" | "history";
 
 export function RoutinesView({
   asOfDate,
@@ -50,6 +52,11 @@ export function RoutinesView({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
   const [activeWorkoutRoutineId, setActiveWorkoutRoutineId] = useState<string | null>(null);
+  const [activeDailyWorkout, setActiveDailyWorkout] = useState<{
+    workout: GeneratedDailyWorkout;
+    habitId: string;
+    habitName: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const routinesQuery = useRoutinesQuery({ include_archived: includeArchived });
@@ -95,6 +102,22 @@ export function RoutinesView({
   }
 
   if (activeWorkoutRoutineId !== null) {
+    if (activeDailyWorkout !== null) {
+      return (
+        <Card aria-label="Daily Workout Session Ready">
+          <CardHeader>
+            <CardTitle>{activeDailyWorkout.workout.name}</CardTitle>
+            <CardDescription>{activeDailyWorkout.workout.description}</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button variant="outline" onClick={() => setActiveDailyWorkout(null)}>
+              Back to Daily Workout
+            </Button>
+          </CardFooter>
+        </Card>
+      );
+    }
+
     return (
       <GuidedWorkoutSession
         routineId={activeWorkoutRoutineId}
@@ -102,6 +125,23 @@ export function RoutinesView({
         onExit={() => setActiveWorkoutRoutineId(null)}
         onViewHistory={() => {
           setActiveWorkoutRoutineId(null);
+          setSubView("history");
+        }}
+        onNavigateToAchievements={onNavigateToAchievements}
+      />
+    );
+  }
+
+  if (activeDailyWorkout !== null) {
+    return (
+      <GuidedWorkoutSession
+        dailyWorkout={activeDailyWorkout.workout}
+        habitId={activeDailyWorkout.habitId}
+        habitName={activeDailyWorkout.habitName}
+        asOfDate={asOfDate}
+        onExit={() => setActiveDailyWorkout(null)}
+        onViewHistory={() => {
+          setActiveDailyWorkout(null);
           setSubView("history");
         }}
         onNavigateToAchievements={onNavigateToAchievements}
@@ -133,7 +173,7 @@ export function RoutinesView({
           <div
             role="tablist"
             aria-label="Routines sections"
-            className="mt-2 grid grid-cols-2 gap-2 sm:inline-grid sm:w-auto"
+            className="mt-2 grid grid-cols-3 gap-2 sm:inline-grid sm:w-auto"
           >
             <Button
               role="tab"
@@ -143,6 +183,15 @@ export function RoutinesView({
             >
               <Dumbbell className="h-4 w-4" aria-hidden="true" />
               <span>Templates</span>
+            </Button>
+            <Button
+              role="tab"
+              aria-selected={subView === "daily"}
+              variant={subView === "daily" ? "default" : "outline"}
+              onClick={() => setSubView("daily")}
+            >
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              <span>Daily Workout</span>
             </Button>
             <Button
               role="tab"
@@ -180,6 +229,21 @@ export function RoutinesView({
 
       {subView === "history" ? (
         <KettlebellHistoryPanel />
+      ) : subView === "daily" ? (
+        <DailyWorkoutGeneratorCard
+          asOfDate={asOfDate}
+          kettlebellHabits={kettlebellHabits}
+          onStartDailyWorkout={(workout, habitId) => {
+            const matchedHabit = kettlebellHabits.find((h) => h.id === habitId);
+            setActiveDailyWorkout({
+              workout,
+              habitId,
+              habitName: matchedHabit?.name ?? "Kettlebell",
+            });
+          }}
+          onNavigateToHabits={onNavigateToHabits}
+          onSavedAsRoutine={() => setSubView("templates")}
+        />
       ) : (
         <>
           {kettlebellHabitsQuery.isSuccess && !hasKettlebellHabits ? (

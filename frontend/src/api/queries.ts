@@ -7,12 +7,15 @@ import {
   type BookCreate,
   type BookStatusUpdate,
   type BookUpdate,
+  completeDailyKettlebellWorkout,
   completeRoutineSession,
   createBook,
   createHabit,
   createRoutine,
+  type DailyWorkoutSessionCreate,
   type FetchAchievementsParams,
   type FetchBooksParams,
+  type FetchDailyKettlebellWorkoutParams,
   type FetchHabitsParams,
   type FetchKettlebellHistoryParams,
   type FetchReadingHistoryParams,
@@ -21,9 +24,11 @@ import {
   fetchAchievements,
   fetchBook,
   fetchBooks,
+  fetchDailyKettlebellWorkout,
   fetchDashboard,
   fetchHabits,
   fetchHealth,
+  fetchKettlebellExercises,
   fetchKettlebellHistory,
   fetchReadingHistory,
   fetchRoutine,
@@ -61,6 +66,9 @@ export const queryKeys = {
   kettlebellHistoryAll: ["kettlebellHistory"] as const,
   kettlebellHistory: (params: FetchKettlebellHistoryParams) =>
     ["kettlebellHistory", params] as const,
+  kettlebellExercises: ["kettlebellExercises"] as const,
+  dailyKettlebellWorkout: (params: FetchDailyKettlebellWorkoutParams) =>
+    ["dailyKettlebellWorkout", params] as const,
   booksAll: ["books"] as const,
   books: (params: FetchBooksParams) => ["books", params] as const,
   book: (bookId: string) => ["books", "detail", bookId] as const,
@@ -149,6 +157,30 @@ export function useKettlebellHistoryQuery(params?: FetchKettlebellHistoryParams)
   return useQuery({
     queryKey: queryKeys.kettlebellHistory(effectiveParams),
     queryFn: () => fetchKettlebellHistory(effectiveParams),
+  });
+}
+
+export function useKettlebellExerciseCatalogQuery() {
+  return useQuery({
+    queryKey: queryKeys.kettlebellExercises,
+    queryFn: () => fetchKettlebellExercises(),
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+export function useDailyKettlebellWorkoutQuery(
+  params?: FetchDailyKettlebellWorkoutParams,
+  options?: { enabled?: boolean },
+) {
+  const effectiveParams: FetchDailyKettlebellWorkoutParams = {
+    duration_minutes: params?.duration_minutes ?? 15,
+    local_date: params?.local_date ?? getLocalIsoDate(),
+    weight_unit: params?.weight_unit ?? "kg",
+  };
+  return useQuery({
+    queryKey: queryKeys.dailyKettlebellWorkout(effectiveParams),
+    queryFn: () => fetchDailyKettlebellWorkout(effectiveParams),
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -279,6 +311,15 @@ export function useCompleteRoutineSessionMutation(asOfDate: string = getLocalIso
   return useMutation({
     mutationFn: ({ routineId, body }: { routineId: string; body: RoutineSessionCreate }) =>
       completeRoutineSession(routineId, body, { as_of_date: asOfDate }),
+    onSuccess: () => invalidateHabitDomainQueries(queryClient),
+  });
+}
+
+export function useCompleteDailyWorkoutSessionMutation(asOfDate: string = getLocalIsoDate()) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: DailyWorkoutSessionCreate) =>
+      completeDailyKettlebellWorkout(body, { as_of_date: asOfDate }),
     onSuccess: () => invalidateHabitDomainQueries(queryClient),
   });
 }
