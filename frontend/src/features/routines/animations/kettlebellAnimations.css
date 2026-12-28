@@ -1,0 +1,192 @@
+.kb-anim-svg {
+  --kb-anim-figure: currentColor;
+  --kb-anim-accent: var(--accent, var(--color-primary, #c93b4b));
+  --kb-anim-guide: currentColor;
+}
+
+/* 1. Two-Hand Kettlebell Swing */
+@keyframes kb-swing-arm-motion {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  50% {
+    transform: rotate(-56deg);
+  }
+}
+
+@keyframes kb-swing-torso-motion {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+}
+
+.kb-swing-arm {
+  transform-box: fill-box;
+  transform-origin: 10% 10%;
+  animation: kb-swing-arm-motion 2.2s ease-in-out infinite;
+}
+
+.kb-swing-torso {
+  transform-box: fill-box;
+  transform-origin: 45% 95%;
+  animation: kb-swing-torso-motion 2.2s ease-in-out infinite;
+}
+
+/* 2. Goblet Squat */
+@keyframes kb-squat-motion {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(24px);
+  }
+}
+
+.kb-squat-body {
+  animation: kb-squat-motion 2.6s ease-in-out infinite;
+}
+
+/* 3. Turkish Get-Up */
+@keyframes kb-tgu-rise {
+  0%,
+  100% {
+    transform: translate(0px, 16px) rotate(-18deg);
+  }
+  50% {
+    transform: translate(12px, -6px) rotate(0deg);
+  }
+}
+
+@keyframes kb-tgu-bell-track {
+  0%,
+  100% {
+    transform: translate(0px, 12px);
+  }
+  50% {
+    transform: translate(10px, -12px);
+  }
+}
+
+.kb-tgu-body {
+  transform-box: fill-box;
+  transform-origin: 35% 90%;
+  animation: kb-tgu-rise 3.2s ease-in-out infinite;
+}
+
+.kb-tgu-bell {
+  animation: kb-tgu-bell-track 3.2s ease-in-out infinite;
+}
+
+/* 4. Kettlebell Clean */
+@keyframes kb-clean-bell-motion {
+  0%,
+  100% {
+    transform: translate(6px, 28px);
+  }
+  45%,
+  60% {
+    transform: translate(0px, 0px);
+  }
+}
+
+.kb-clean-bell {
+  animation: kb-clean-bell-motion 2.4s ease-in-out infinite;
+}
+
+/* 5. Overhead Press */
+@keyframes kb-press-bell-motion {
+  0%,
+  100% {
+    transform: translateY(24px);
+  }
+  45%,
+  60% {
+    transform: translateY(-10px);
+  }
+}
+
+.kb-press-bell {
+  animation: kb-press-bell-motion 2.6s ease-in-out infinite;
+}
+
+/* 6. Kettlebell Snatch */
+@keyframes kb-snatch-bell-motion {
+  0%,
+  100% {
+    transform: translate(-12px, 52px);
+  }
+  50%,
+  62% {
+    transform: translate(4px, -10px);
+  }
+}
+
+.kb-snatch-bell {
+  animation: kb-snatch-bell-motion 2.3s ease-in-out infinite;
+}
+
+/* 7. Kettlebell Row */
+@keyframes kb-row-arm-motion {
+  0%,
+  100% {
+    transform: translateY(18px);
+  }
+  45%,
+  60% {
+    transform: translateY(-6px);
+  }
+}
+
+.kb-row-arm {
+  animation: kb-row-arm-motion 2.4s ease-in-out infinite;
+}
+
+/* 8. Kettlebell Deadlift */
+@keyframes kb-deadlift-body-motion {
+  0%,
+  100% {
+    transform: translateY(16px) rotate(14deg);
+  }
+  50%,
+  65% {
+    transform: translateY(0px) rotate(0deg);
+  }
+}
+
+@keyframes kb-deadlift-bell-motion {
+  0%,
+  100% {
+    transform: translateY(22px);
+  }
+  50%,
+  65% {
+    transform: translateY(0px);
+  }
+}
+
+.kb-deadlift-body {
+  transform-box: fill-box;
+  transform-origin: 45% 95%;
+  animation: kb-deadlift-body-motion 2.6s ease-in-out infinite;
+}
+
+.kb-deadlift-bell {
+  animation: kb-deadlift-bell-motion 2.6s ease-in-out infinite;
+}
+
+.kb-anim-paused .kb-anim-svg * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-anim-svg * {
+    animation: none;
+    transition: none;
+  }
+}
