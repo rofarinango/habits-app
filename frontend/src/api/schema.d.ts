@@ -304,6 +304,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/kettlebell/daily-workout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Daily Kettlebell Workout
+         * @description Generate a deterministic daily Kettlebell workout scaled to duration_minutes.
+         */
+        get: operations["get_daily_kettlebell_workout_api_v1_kettlebell_daily_workout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kettlebell/daily-workout/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Daily Workout Session
+         * @description Record a completed generated daily Kettlebell workout as an immutable Session/Log.
+         */
+        post: operations["complete_daily_workout_session_api_v1_kettlebell_daily_workout_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kettlebell/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Kettlebell Exercises
+         * @description Return the canonical curated Kettlebell exercise catalog and form cues.
+         */
+        get: operations["list_kettlebell_exercises_api_v1_kettlebell_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kettlebell/history": {
         parameters: {
             query?: never;
@@ -705,6 +765,32 @@ export interface components {
             total_pages?: number | null;
         };
         /**
+         * DailyWorkoutSessionCreate
+         * @description Append-only request payload for completing a generated daily Kettlebell workout.
+         */
+        DailyWorkoutSessionCreate: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Exercises */
+            exercises: components["schemas"]["WorkoutExerciseCreate"][];
+            /** Habit Id */
+            habit_id: string;
+            /** Local Date */
+            local_date?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Weight Unit
+             * @default kg
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+            /** Workout Key */
+            workout_key?: string | null;
+            /** Workout Name */
+            workout_name: string;
+        };
+        /**
          * DashboardAchievementsSummary
          * @description Compact Achievement progress summary surfaced on GET /api/v1/dashboard.
          */
@@ -760,8 +846,74 @@ export interface components {
             completed_today_count: number;
             /** Scheduled Today Count */
             scheduled_today_count: number;
+            /**
+             * Today Workout Minutes
+             * @default 0
+             */
+            today_workout_minutes: number;
             /** Total Active Habits */
             total_active_habits: number;
+        };
+        /**
+         * GeneratedDailyWorkoutExercise
+         * @description Single prescribed exercise inside a deterministically generated daily workout.
+         */
+        GeneratedDailyWorkoutExercise: {
+            /** Animation Key */
+            animation_key: string;
+            /** Estimated Minutes */
+            estimated_minutes: number;
+            /** Form Cues */
+            form_cues: string[];
+            /** Movement Pattern */
+            movement_pattern: string;
+            /** Name */
+            name: string;
+            /** Position */
+            position: number;
+            /** Target Reps */
+            target_reps: number;
+            /** Target Sets */
+            target_sets: number;
+            /** Target Weight */
+            target_weight: number;
+            /**
+             * Weight Unit
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+        };
+        /**
+         * GeneratedDailyWorkoutResponse
+         * @description Deterministic daily Kettlebell workout generated from user-input duration in minutes.
+         */
+        GeneratedDailyWorkoutResponse: {
+            /** Description */
+            description: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Estimated Duration Minutes */
+            estimated_duration_minutes: number;
+            /** Exercises */
+            exercises: components["schemas"]["GeneratedDailyWorkoutExercise"][];
+            /** Focus Slug */
+            focus_slug: string;
+            /** Focus Title */
+            focus_title: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Name */
+            name: string;
+            /**
+             * Weight Unit
+             * @enum {string}
+             */
+            weight_unit: "kg" | "lb";
+            /** Workout Key */
+            workout_key: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -905,6 +1057,36 @@ export interface components {
             version: string;
         };
         /**
+         * KettlebellExerciseCatalogItem
+         * @description Curated Kettlebell exercise metadata including canonical animation_key and cues.
+         */
+        KettlebellExerciseCatalogItem: {
+            /** Animation Key */
+            animation_key: string;
+            /** Default Reps */
+            default_reps: number;
+            /** Default Weight Kg */
+            default_weight_kg: number;
+            /** Default Weight Lb */
+            default_weight_lb: number;
+            /** Form Cues */
+            form_cues: string[];
+            /** Movement Pattern */
+            movement_pattern: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * KettlebellExerciseCatalogResponse
+         * @description Collection response for GET /api/v1/kettlebell/exercises.
+         */
+        KettlebellExerciseCatalogResponse: {
+            /** Items */
+            items: components["schemas"]["KettlebellExerciseCatalogItem"][];
+            /** Total */
+            total: number;
+        };
+        /**
          * KettlebellHistoryResponse
          * @description Server-computed Kettlebell workout history and cumulative volume trends.
          */
@@ -943,6 +1125,8 @@ export interface components {
             display_unit: "kg" | "lb";
             /** Display Volume */
             display_volume: number;
+            /** Duration Minutes */
+            duration_minutes?: number | null;
             /** Exercises */
             exercises: components["schemas"]["WorkoutExerciseResponse"][];
             /** Habit Id */
@@ -967,6 +1151,12 @@ export interface components {
             routine_name: string;
             /** Session Id */
             session_id: string;
+            /**
+             * Source
+             * @default routine
+             * @enum {string}
+             */
+            source: "routine" | "daily_generated";
             /** Total Reps */
             total_reps: number;
             /** Total Sets */
@@ -1195,6 +1385,8 @@ export interface components {
          * @description Target exercise definition inside a Kettlebell Routine create/update request.
          */
         RoutineExerciseInput: {
+            /** Animation Key */
+            animation_key?: string | null;
             /** Name */
             name: string;
             /** Notes */
@@ -1217,6 +1409,10 @@ export interface components {
          * @description Public representation of an ordered exercise in a Kettlebell Routine.
          */
         RoutineExerciseResponse: {
+            /** Animation Key */
+            animation_key?: string | null;
+            /** Form Cues */
+            form_cues?: string[];
             /** Id */
             id: string;
             /** Name */
@@ -1291,6 +1487,8 @@ export interface components {
          * @description Append-only request payload for completing a guided Kettlebell Routine workout.
          */
         RoutineSessionCreate: {
+            /** Duration Minutes */
+            duration_minutes?: number | null;
             /** Exercises */
             exercises: components["schemas"]["WorkoutExerciseCreate"][];
             /** Local Date */
@@ -2169,6 +2367,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    get_daily_kettlebell_workout_api_v1_kettlebell_daily_workout_get: {
+        parameters: {
+            query?: {
+                duration_minutes?: number;
+                local_date?: string | null;
+                weight_unit?: "kg" | "lb";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedDailyWorkoutResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_daily_workout_session_api_v1_kettlebell_daily_workout_sessions_post: {
+        parameters: {
+            query?: {
+                as_of_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DailyWorkoutSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutineSessionCreatedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kettlebell_exercises_api_v1_kettlebell_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KettlebellExerciseCatalogResponse"];
                 };
             };
         };

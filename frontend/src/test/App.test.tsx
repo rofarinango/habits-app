@@ -42,6 +42,7 @@ const emptyDashboard: DashboardResponse = {
     total_active_habits: 0,
     scheduled_today_count: 0,
     completed_today_count: 0,
+    today_workout_minutes: 0,
   },
   today_habits: [],
   active_books: [],

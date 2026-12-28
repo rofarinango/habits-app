@@ -49,6 +49,8 @@ const workoutItemKg: KettlebellHistoryResponse["items"][number] = {
   habit_name: "Kettlebell Practice",
   routine_id: "routine-1",
   routine_name: "Simple & Sinister",
+  source: "routine",
+  duration_minutes: null,
   local_date: "2026-12-26",
   logged_at: "2026-12-26T12:00:00Z",
   notes: "Solid power",

@@ -646,6 +646,92 @@
         "title": "BookUpdate",
         "type": "object"
       },
+      "DailyWorkoutSessionCreate": {
+        "additionalProperties": false,
+        "description": "Append-only request payload for completing a generated daily Kettlebell workout.",
+        "properties": {
+          "duration_minutes": {
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutExerciseCreate"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "habit_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Habit Id",
+            "type": "string"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "weight_unit": {
+            "default": "kg",
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          },
+          "workout_key": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workout Key"
+          },
+          "workout_name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Workout Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "habit_id",
+          "duration_minutes",
+          "workout_name",
+          "exercises"
+        ],
+        "title": "DailyWorkoutSessionCreate",
+        "type": "object"
+      },
       "DashboardAchievementsSummary": {
         "description": "Compact Achievement progress summary surfaced on GET /api/v1/dashboard.",
         "properties": {
@@ -775,6 +861,11 @@
             "title": "Scheduled Today Count",
             "type": "integer"
           },
+          "today_workout_minutes": {
+            "default": 0,
+            "title": "Today Workout Minutes",
+            "type": "integer"
+          },
           "total_active_habits": {
             "title": "Total Active Habits",
             "type": "integer"
@@ -786,6 +877,139 @@
           "completed_today_count"
         ],
         "title": "DashboardSummary",
+        "type": "object"
+      },
+      "GeneratedDailyWorkoutExercise": {
+        "description": "Single prescribed exercise inside a deterministically generated daily workout.",
+        "properties": {
+          "animation_key": {
+            "title": "Animation Key",
+            "type": "string"
+          },
+          "estimated_minutes": {
+            "title": "Estimated Minutes",
+            "type": "number"
+          },
+          "form_cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Form Cues",
+            "type": "array"
+          },
+          "movement_pattern": {
+            "title": "Movement Pattern",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "target_reps": {
+            "title": "Target Reps",
+            "type": "integer"
+          },
+          "target_sets": {
+            "title": "Target Sets",
+            "type": "integer"
+          },
+          "target_weight": {
+            "title": "Target Weight",
+            "type": "number"
+          },
+          "weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "name",
+          "animation_key",
+          "movement_pattern",
+          "target_sets",
+          "target_reps",
+          "target_weight",
+          "weight_unit",
+          "estimated_minutes",
+          "form_cues"
+        ],
+        "title": "GeneratedDailyWorkoutExercise",
+        "type": "object"
+      },
+      "GeneratedDailyWorkoutResponse": {
+        "description": "Deterministic daily Kettlebell workout generated from user-input duration in minutes.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "estimated_duration_minutes": {
+            "title": "Estimated Duration Minutes",
+            "type": "integer"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/GeneratedDailyWorkoutExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "focus_slug": {
+            "title": "Focus Slug",
+            "type": "string"
+          },
+          "focus_title": {
+            "title": "Focus Title",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "weight_unit": {
+            "enum": [
+              "kg",
+              "lb"
+            ],
+            "title": "Weight Unit",
+            "type": "string"
+          },
+          "workout_key": {
+            "title": "Workout Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workout_key",
+          "local_date",
+          "duration_minutes",
+          "estimated_duration_minutes",
+          "focus_slug",
+          "focus_title",
+          "name",
+          "description",
+          "weight_unit",
+          "exercises"
+        ],
+        "title": "GeneratedDailyWorkoutResponse",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1187,6 +1411,75 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "KettlebellExerciseCatalogItem": {
+        "description": "Curated Kettlebell exercise metadata including canonical animation_key and cues.",
+        "properties": {
+          "animation_key": {
+            "title": "Animation Key",
+            "type": "string"
+          },
+          "default_reps": {
+            "title": "Default Reps",
+            "type": "integer"
+          },
+          "default_weight_kg": {
+            "title": "Default Weight Kg",
+            "type": "number"
+          },
+          "default_weight_lb": {
+            "title": "Default Weight Lb",
+            "type": "number"
+          },
+          "form_cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Form Cues",
+            "type": "array"
+          },
+          "movement_pattern": {
+            "title": "Movement Pattern",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "animation_key",
+          "name",
+          "movement_pattern",
+          "default_reps",
+          "default_weight_kg",
+          "default_weight_lb",
+          "form_cues"
+        ],
+        "title": "KettlebellExerciseCatalogItem",
+        "type": "object"
+      },
+      "KettlebellExerciseCatalogResponse": {
+        "description": "Collection response for GET /api/v1/kettlebell/exercises.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KettlebellExerciseCatalogItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "KettlebellExerciseCatalogResponse",
+        "type": "object"
+      },
       "KettlebellHistoryResponse": {
         "description": "Server-computed Kettlebell workout history and cumulative volume trends.",
         "properties": {
@@ -1266,6 +1559,17 @@
             "title": "Display Volume",
             "type": "number"
           },
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
           "exercises": {
             "items": {
               "$ref": "#/components/schemas/WorkoutExerciseResponse"
@@ -1319,6 +1623,15 @@
           },
           "session_id": {
             "title": "Session Id",
+            "type": "string"
+          },
+          "source": {
+            "default": "routine",
+            "enum": [
+              "routine",
+              "daily_generated"
+            ],
+            "title": "Source",
             "type": "string"
           },
           "total_reps": {
@@ -1871,6 +2184,18 @@
         "additionalProperties": false,
         "description": "Target exercise definition inside a Kettlebell Routine create/update request.",
         "properties": {
+          "animation_key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Animation Key"
+          },
           "name": {
             "maxLength": 120,
             "minLength": 1,
@@ -1928,6 +2253,24 @@
       "RoutineExerciseResponse": {
         "description": "Public representation of an ordered exercise in a Kettlebell Routine.",
         "properties": {
+          "animation_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Animation Key"
+          },
+          "form_cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Form Cues",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -2104,6 +2447,19 @@
         "additionalProperties": false,
         "description": "Append-only request payload for completing a guided Kettlebell Routine workout.",
         "properties": {
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Minutes"
+          },
           "exercises": {
             "items": {
               "$ref": "#/components/schemas/WorkoutExerciseCreate"
@@ -3943,6 +4299,166 @@
         "summary": "Get Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/kettlebell/daily-workout": {
+      "get": {
+        "description": "Generate a deterministic daily Kettlebell workout scaled to duration_minutes.",
+        "operationId": "get_daily_kettlebell_workout_api_v1_kettlebell_daily_workout_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "duration_minutes",
+            "required": false,
+            "schema": {
+              "default": 15,
+              "maximum": 60,
+              "minimum": 5,
+              "title": "Duration Minutes",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "local_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Local Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "weight_unit",
+            "required": false,
+            "schema": {
+              "default": "kg",
+              "enum": [
+                "kg",
+                "lb"
+              ],
+              "title": "Weight Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneratedDailyWorkoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Daily Kettlebell Workout",
+        "tags": [
+          "kettlebell"
+        ]
+      }
+    },
+    "/api/v1/kettlebell/daily-workout/sessions": {
+      "post": {
+        "description": "Record a completed generated daily Kettlebell workout as an immutable Session/Log.",
+        "operationId": "complete_daily_workout_session_api_v1_kettlebell_daily_workout_sessions_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyWorkoutSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutineSessionCreatedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete Daily Workout Session",
+        "tags": [
+          "kettlebell"
+        ]
+      }
+    },
+    "/api/v1/kettlebell/exercises": {
+      "get": {
+        "description": "Return the canonical curated Kettlebell exercise catalog and form cues.",
+        "operationId": "list_kettlebell_exercises_api_v1_kettlebell_exercises_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KettlebellExerciseCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Kettlebell Exercises",
+        "tags": [
+          "kettlebell"
         ]
       }
     },
