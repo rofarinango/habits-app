@@ -232,16 +232,21 @@ def compute_workout_totals(
 
 def build_kettlebell_payload(
     *,
-    routine_id: str,
+    routine_id: str | None,
     routine_name: str,
     default_weight_unit: WeightUnit,
     totals: ComputedWorkoutTotals,
+    source: Literal["routine", "daily_generated"] = "routine",
+    duration_minutes: int | None = None,
+    workout_key: str | None = None,
 ) -> dict[str, Any]:
     """Serialize normalized workout actuals into immutable session_logs.payload_json."""
-    return {
+    payload: dict[str, Any] = {
         "kind": KETTLEBELL_WORKOUT_KIND,
+        "source": source,
         "routine_id": routine_id,
         "routine_name": routine_name,
+        "duration_minutes": duration_minutes,
         "weight_unit": default_weight_unit,
         "total_sets": totals.total_sets,
         "total_reps": totals.total_reps,
@@ -271,6 +276,9 @@ def build_kettlebell_payload(
             for exercise in totals.exercises
         ],
     }
+    if workout_key is not None:
+        payload["workout_key"] = workout_key
+    return payload
 
 
 def is_kettlebell_workout_log(log: KettlebellSessionLogLike) -> bool:

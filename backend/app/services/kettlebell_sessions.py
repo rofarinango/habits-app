@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.models.habit import Habit
 from app.models.session_log import SessionLog
 from app.schemas.kettlebell import (
+    DailyWorkoutSessionCreate,
     KettlebellHistoryResponse,
     KettlebellWorkoutSummaryResponse,
     RoutineSessionCreate,
@@ -16,10 +17,11 @@ from app.schemas.kettlebell import (
     VolumeTrendPointResponse,
     WorkoutExerciseResponse,
     WorkoutSetResponse,
+    WorkoutSource,
 )
 from app.schemas.routine import WeightUnit
 from app.services.achievements import evaluate_and_persist_achievements
-from app.services.habit import load_logs_by_habit_ids, to_streak_response
+from app.services.habit import get_habit_or_raise, load_logs_by_habit_ids, to_streak_response
 from app.services.kettlebell import (
     ComputedWorkoutTotals,
     PerformedExerciseInput,
@@ -32,7 +34,7 @@ from app.services.kettlebell import (
     round_metric,
     to_kg,
 )
-from app.services.routine import RoutineConflictError, get_routine_or_raise
+from app.services.routine import RoutineConflictError, RoutineValidationError, get_routine_or_raise
 from app.services.session_log import to_session_log_response
 from app.services.streak import compute_streak
 
@@ -55,14 +57,28 @@ def _as_int(raw: object, default: int = 0) -> int:
     return default
 
 
+def _as_optional_duration(raw: object) -> int | None:
+    if isinstance(raw, int) and not isinstance(raw, bool) and raw >= 1:
+        return raw
+    return None
+
+
+def _as_workout_source(raw: object) -> WorkoutSource:
+    if raw == "daily_generated":
+        return "daily_generated"
+    return "routine"
+
+
 def _to_workout_summary_from_totals(
     *,
     log: SessionLog,
     habit: Habit,
-    routine_id: str,
+    routine_id: str | None,
     routine_name: str,
     totals: ComputedWorkoutTotals,
     display_unit: WeightUnit,
+    source: WorkoutSource = "routine",
+    duration_minutes: int | None = None,
 ) -> KettlebellWorkoutSummaryResponse:
     display_volume = totals.total_volume_kg if display_unit == "kg" else totals.total_volume_lb
     return KettlebellWorkoutSummaryResponse(
@@ -71,6 +87,8 @@ def _to_workout_summary_from_totals(
         habit_name=habit.name,
         routine_id=routine_id,
         routine_name=routine_name,
+        source=source,
+        duration_minutes=duration_minutes,
         local_date=log.local_date,
         logged_at=log.logged_at,
         notes=log.notes,
@@ -190,6 +208,8 @@ def _to_workout_summary_from_log(
         habit_name=habit.name,
         routine_id=routine_id,
         routine_name=routine_name,
+        source=_as_workout_source(payload.get("source")),
+        duration_minutes=_as_optional_duration(payload.get("duration_minutes")),
         local_date=log.local_date,
         logged_at=log.logged_at,
         notes=log.notes,
@@ -247,6 +267,8 @@ def complete_routine_session(
         routine_name=routine.name,
         default_weight_unit=default_unit,
         totals=totals,
+        source="routine",
+        duration_minutes=payload.duration_minutes,
     )
 
     log = SessionLog(
@@ -277,6 +299,8 @@ def complete_routine_session(
         routine_name=routine.name,
         totals=totals,
         display_unit=default_unit,
+        source="routine",
+        duration_minutes=payload.duration_minutes,
     )
 
     newly_unlocked = evaluate_and_persist_achievements(
@@ -289,6 +313,100 @@ def complete_routine_session(
 
     return RoutineSessionCreatedResponse(
         session=to_session_log_response(log, routine.habit),
+        workout=workout,
+        streak=to_streak_response(streak),
+        newly_unlocked_achievements=newly_unlocked,
+    )
+
+
+def complete_daily_workout_session(
+    db: Session,
+    *,
+    actor_id: str,
+    payload: DailyWorkoutSessionCreate,
+    as_of_date: date | None = None,
+) -> RoutineSessionCreatedResponse:
+    """Persist a completed generated daily Kettlebell workout as an immutable Session/Log."""
+    habit = get_habit_or_raise(db, actor_id=actor_id, habit_id=payload.habit_id)
+    if habit.domain != "kettlebell":
+        msg = "Daily Kettlebell workouts can only be logged against a 'kettlebell' habit."
+        raise RoutineValidationError(msg)
+    if habit.is_archived:
+        msg = f"Cannot log a workout for archived habit '{habit.id}'."
+        raise RoutineConflictError(msg)
+
+    performed_exercises = [
+        PerformedExerciseInput(
+            name=ex.name,
+            routine_exercise_id=ex.routine_exercise_id,
+            notes=ex.notes,
+            sets=tuple(
+                PerformedSetInput(
+                    reps=s.reps,
+                    weight=s.weight,
+                    weight_unit=s.weight_unit,
+                )
+                for s in ex.sets
+            ),
+        )
+        for ex in payload.exercises
+    ]
+    totals = compute_workout_totals(performed_exercises)
+    effective_local_date = (
+        payload.local_date if payload.local_date is not None else datetime.now(UTC).date()
+    )
+    payload_json = build_kettlebell_payload(
+        routine_id=None,
+        routine_name=payload.workout_name,
+        default_weight_unit=payload.weight_unit,
+        totals=totals,
+        source="daily_generated",
+        duration_minutes=payload.duration_minutes,
+        workout_key=payload.workout_key,
+    )
+
+    log = SessionLog(
+        habit_id=habit.id,
+        actor_id=actor_id,
+        local_date=effective_local_date,
+        quantity=totals.total_volume_kg,
+        unit="kg",
+        notes=payload.notes,
+        payload_json=payload_json,
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+
+    logs_by_habit = load_logs_by_habit_ids(db, actor_id=actor_id, habit_ids=[habit.id])
+    streak_eval_date = as_of_date if as_of_date is not None else effective_local_date
+    streak = compute_streak(
+        habit,
+        logs_by_habit.get(habit.id, []),
+        as_of_date=streak_eval_date,
+    )
+
+    workout = _to_workout_summary_from_totals(
+        log=log,
+        habit=habit,
+        routine_id=None,
+        routine_name=payload.workout_name,
+        totals=totals,
+        display_unit=payload.weight_unit,
+        source="daily_generated",
+        duration_minutes=payload.duration_minutes,
+    )
+
+    newly_unlocked = evaluate_and_persist_achievements(
+        db,
+        actor_id=actor_id,
+        trigger_session_id=log.id,
+        as_of_date=streak_eval_date,
+        display_unit=payload.weight_unit,
+    )
+
+    return RoutineSessionCreatedResponse(
+        session=to_session_log_response(log, habit),
         workout=workout,
         streak=to_streak_response(streak),
         newly_unlocked_achievements=newly_unlocked,

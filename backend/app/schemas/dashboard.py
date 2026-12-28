@@ -27,6 +27,7 @@ class DashboardSummary(BaseModel):
     total_active_habits: int
     scheduled_today_count: int
     completed_today_count: int
+    today_workout_minutes: int = 0
 
 
 class DashboardResponse(BaseModel):
