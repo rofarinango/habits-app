@@ -1,7 +1,11 @@
 import { AlertCircle, ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import type { Habit, Routine, RoutineExerciseInput, WeightUnit } from "../../api/client";
-import { useCreateRoutineMutation, useUpdateRoutineMutation } from "../../api/queries";
+import {
+  useCreateRoutineMutation,
+  useKettlebellExerciseCatalogQuery,
+  useUpdateRoutineMutation,
+} from "../../api/queries";
 import { Button } from "../../components/ui/button";
 import {
   Dialog,
@@ -18,6 +22,7 @@ import { Textarea } from "../../components/ui/textarea";
 interface ExerciseDraft {
   key: string;
   name: string;
+  animationKey: string | null;
   targetSets: string;
   targetReps: string;
   targetWeight: string;
@@ -44,6 +49,7 @@ function createEmptyExercise(defaultUnit: WeightUnit): ExerciseDraft {
   return {
     key: nextDraftKey(),
     name: "",
+    animationKey: null,
     targetSets: "3",
     targetReps: "10",
     targetWeight: "16",
@@ -75,6 +81,8 @@ export function RoutineFormDialog({
 
   const createMutation = useCreateRoutineMutation();
   const updateMutation = useUpdateRoutineMutation();
+  const catalogQuery = useKettlebellExerciseCatalogQuery();
+  const catalogItems = catalogQuery.data?.items ?? [];
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   useEffect(() => {
@@ -90,6 +98,7 @@ export function RoutineFormDialog({
         routine.exercises.map((ex) => ({
           key: ex.id,
           name: ex.name,
+          animationKey: ex.animation_key ?? null,
           targetSets: String(ex.target_sets),
           targetReps: String(ex.target_reps),
           targetWeight: String(ex.target_weight),
@@ -185,6 +194,7 @@ export function RoutineFormDialog({
         target_reps: repsNum,
         target_weight: weightNum,
         weight_unit: draft.weightUnit,
+        ...(draft.animationKey ? { animation_key: draft.animationKey } : {}),
         notes: draft.notes.trim() || null,
       });
     }
@@ -406,6 +416,40 @@ export function RoutineFormDialog({
                             </Button>
                           </div>
                         </div>
+
+                        {catalogItems.length > 0 ? (
+                          <div className="flex flex-col gap-1.5">
+                            <Label htmlFor={`${exercise.key}-catalog`}>
+                              {exLabel} Guided Exercise (optional)
+                            </Label>
+                            <select
+                              id={`${exercise.key}-catalog`}
+                              value={exercise.animationKey ?? ""}
+                              onChange={(event) => {
+                                const selectedKey = event.target.value;
+                                if (!selectedKey) {
+                                  updateExercise(index, { animationKey: null });
+                                  return;
+                                }
+                                const item = catalogItems.find(
+                                  (entry) => entry.animation_key === selectedKey,
+                                );
+                                updateExercise(index, {
+                                  animationKey: selectedKey,
+                                  ...(item && !exercise.name.trim() ? { name: item.name } : {}),
+                                });
+                              }}
+                              className="flex min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+                            >
+                              <option value="">Custom / auto-match by name</option>
+                              {catalogItems.map((item) => (
+                                <option key={item.animation_key} value={item.animation_key}>
+                                  {item.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : null}
 
                         <div className="flex flex-col gap-1.5">
                           <Label htmlFor={`${exercise.key}-name`}>{exLabel} Name</Label>

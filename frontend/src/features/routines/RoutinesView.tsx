@@ -55,6 +55,7 @@ export function RoutinesView({
   const [activeDailyWorkout, setActiveDailyWorkout] = useState<{
     workout: GeneratedDailyWorkout;
     habitId: string;
+    habitName: string;
   } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -133,17 +134,18 @@ export function RoutinesView({
 
   if (activeDailyWorkout !== null) {
     return (
-      <Card aria-label="Daily Workout Session Ready">
-        <CardHeader>
-          <CardTitle>{activeDailyWorkout.workout.name}</CardTitle>
-          <CardDescription>{activeDailyWorkout.workout.description}</CardDescription>
-        </CardHeader>
-        <CardFooter>
-          <Button variant="outline" onClick={() => setActiveDailyWorkout(null)}>
-            Back to Daily Workout
-          </Button>
-        </CardFooter>
-      </Card>
+      <GuidedWorkoutSession
+        dailyWorkout={activeDailyWorkout.workout}
+        habitId={activeDailyWorkout.habitId}
+        habitName={activeDailyWorkout.habitName}
+        asOfDate={asOfDate}
+        onExit={() => setActiveDailyWorkout(null)}
+        onViewHistory={() => {
+          setActiveDailyWorkout(null);
+          setSubView("history");
+        }}
+        onNavigateToAchievements={onNavigateToAchievements}
+      />
     );
   }
 
@@ -231,7 +233,14 @@ export function RoutinesView({
         <DailyWorkoutGeneratorCard
           asOfDate={asOfDate}
           kettlebellHabits={kettlebellHabits}
-          onStartDailyWorkout={(workout, habitId) => setActiveDailyWorkout({ workout, habitId })}
+          onStartDailyWorkout={(workout, habitId) => {
+            const matchedHabit = kettlebellHabits.find((h) => h.id === habitId);
+            setActiveDailyWorkout({
+              workout,
+              habitId,
+              habitName: matchedHabit?.name ?? "Kettlebell",
+            });
+          }}
           onNavigateToHabits={onNavigateToHabits}
           onSavedAsRoutine={() => setSubView("templates")}
         />

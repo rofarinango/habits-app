@@ -190,10 +190,16 @@ export function KettlebellHistoryPanel() {
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-col gap-1">
-                      <CardTitle className="text-base">{workout.routine_name}</CardTitle>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CardTitle className="text-base">{workout.routine_name}</CardTitle>
+                        {workout.source === "daily_generated" ? (
+                          <Badge variant="secondary">Daily Workout</Badge>
+                        ) : null}
+                      </div>
                       <CardDescription>
                         {workout.local_date} · {workout.habit_name} · {workout.total_sets} sets ·{" "}
                         {workout.total_reps} reps
+                        {workout.duration_minutes ? ` · ${workout.duration_minutes} min` : ""}
                       </CardDescription>
                     </div>
                     <Badge variant="success">

@@ -202,4 +202,28 @@ describe("KettlebellHistoryPanel", () => {
     await user.click(screen.getByRole("button", { name: /retry/i }));
     expect(await screen.findByText("720 kg")).toBeInTheDocument();
   });
+
+  it("displays Daily Workout badge and duration_minutes for generated daily workouts", async () => {
+    mockFetchKettlebellHistory.mockResolvedValue({
+      ...historyKg,
+      items: [
+        {
+          ...workoutItemKg,
+          session_id: "sess-daily",
+          routine_id: null,
+          routine_name: "Daily Kettlebell — Hinge & Power (20 min)",
+          source: "daily_generated",
+          duration_minutes: 20,
+        },
+      ],
+    });
+
+    renderHistoryPanel();
+
+    expect(
+      await screen.findByText("Daily Kettlebell — Hinge & Power (20 min)"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Daily Workout")).toBeInTheDocument();
+    expect(screen.getByText(/10 reps · 20 min/)).toBeInTheDocument();
+  });
 });

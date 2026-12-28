@@ -7,6 +7,7 @@ import type {
   FetchRoutinesParams,
   Habit,
   HabitListResponse,
+  KettlebellExerciseCatalogResponse,
   Routine,
   RoutineCreate,
   RoutineDetail,
@@ -17,6 +18,7 @@ import { RoutinesView } from "../features/routines/RoutinesView";
 
 const mockFetchHabits = vi.fn<(params?: FetchHabitsParams) => Promise<HabitListResponse>>();
 const mockFetchRoutines = vi.fn<(params?: FetchRoutinesParams) => Promise<RoutineListResponse>>();
+const mockFetchKettlebellExercises = vi.fn<() => Promise<KettlebellExerciseCatalogResponse>>();
 const mockCreateRoutine = vi.fn<(body: RoutineCreate) => Promise<RoutineDetail>>();
 const mockUpdateRoutine =
   vi.fn<(routineId: string, body: RoutineUpdate) => Promise<RoutineDetail>>();
@@ -29,6 +31,7 @@ vi.mock("../api/client", async (importOriginal) => {
     ...actual,
     fetchHabits: (params?: FetchHabitsParams) => mockFetchHabits(params),
     fetchRoutines: (params?: FetchRoutinesParams) => mockFetchRoutines(params),
+    fetchKettlebellExercises: () => mockFetchKettlebellExercises(),
     createRoutine: (body: RoutineCreate) => mockCreateRoutine(body),
     updateRoutine: (routineId: string, body: RoutineUpdate) => mockUpdateRoutine(routineId, body),
     archiveRoutine: (routineId: string) => mockArchiveRoutine(routineId),
@@ -124,6 +127,8 @@ describe("RoutinesView", () => {
   beforeEach(() => {
     mockFetchHabits.mockReset();
     mockFetchRoutines.mockReset();
+    mockFetchKettlebellExercises.mockReset();
+    mockFetchKettlebellExercises.mockResolvedValue({ items: [], total: 0 });
     mockCreateRoutine.mockReset();
     mockUpdateRoutine.mockReset();
     mockArchiveRoutine.mockReset();
@@ -315,5 +320,59 @@ describe("RoutinesView", () => {
     expect(await screen.findByText(/create a kettlebell habit first/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /create kettlebell habit/i }));
     expect(onNavigateToHabits).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows selecting a curated guided exercise from the catalog in RoutineFormDialog", async () => {
+    const user = userEvent.setup();
+    mockFetchHabits.mockResolvedValue({ items: [kbHabit], total: 1 });
+    mockFetchRoutines.mockResolvedValue({ items: [], total: 0 });
+    mockFetchKettlebellExercises.mockResolvedValue({
+      total: 1,
+      items: [
+        {
+          animation_key: "goblet_squat",
+          name: "Goblet Squat",
+          movement_pattern: "squat",
+          default_reps: 10,
+          default_weight_kg: 16,
+          default_weight_lb: 35,
+          form_cues: ["Hold bell at chest height."],
+        },
+      ],
+    });
+    mockCreateRoutine.mockResolvedValue({ ...activeRoutine, previous_session: null });
+
+    renderRoutinesView();
+
+    await user.click(await screen.findByRole("button", { name: /new routine/i }));
+    const dialog = await screen.findByRole("dialog");
+
+    await user.type(within(dialog).getByLabelText(/routine name/i), "Squat Focus");
+    const catalogSelect = await within(dialog).findByLabelText(/exercise 1 guided exercise/i);
+    await user.selectOptions(catalogSelect, "goblet_squat");
+
+    expect(within(dialog).getByLabelText(/exercise 1 name/i)).toHaveValue("Goblet Squat");
+
+    await user.click(within(dialog).getByRole("button", { name: /create routine/i }));
+
+    await waitFor(() => {
+      expect(mockCreateRoutine).toHaveBeenCalledWith({
+        habit_id: "habit-kb-1",
+        name: "Squat Focus",
+        description: null,
+        default_weight_unit: "kg",
+        exercises: [
+          {
+            name: "Goblet Squat",
+            target_sets: 3,
+            target_reps: 10,
+            target_weight: 16,
+            weight_unit: "kg",
+            animation_key: "goblet_squat",
+            notes: null,
+          },
+        ],
+      });
+    });
   });
 });

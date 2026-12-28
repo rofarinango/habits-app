@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
+  type DailyWorkoutSessionCreate,
+  type GeneratedDailyWorkout,
   type RoutineDetail,
   type RoutineSessionCreate,
   type RoutineSessionCreatedResponse,
@@ -19,6 +21,13 @@ const mockCompleteRoutineSession =
       params?: { as_of_date?: string },
     ) => Promise<RoutineSessionCreatedResponse>
   >();
+const mockCompleteDailyKettlebellWorkout =
+  vi.fn<
+    (
+      body: DailyWorkoutSessionCreate,
+      params?: { as_of_date?: string },
+    ) => Promise<RoutineSessionCreatedResponse>
+  >();
 
 vi.mock("../api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../api/client")>();
@@ -30,6 +39,10 @@ vi.mock("../api/client", async (importOriginal) => {
       body: RoutineSessionCreate,
       params?: { as_of_date?: string },
     ) => mockCompleteRoutineSession(routineId, body, params),
+    completeDailyKettlebellWorkout: (
+      body: DailyWorkoutSessionCreate,
+      params?: { as_of_date?: string },
+    ) => mockCompleteDailyKettlebellWorkout(body, params),
   };
 });
 
@@ -272,5 +285,153 @@ describe("GuidedWorkoutSession", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/cannot log a workout for archived routine/i);
+  });
+
+  it("renders inline SVG animation for matched custom routine exercises and omits animation for unmatched ones", async () => {
+    const user = userEvent.setup();
+    mockFetchRoutine.mockResolvedValue({
+      ...routineWithPrevious,
+      exercises: [
+        {
+          id: "ex-1",
+          position: 0,
+          name: "Two-Hand Swings",
+          target_sets: 1,
+          target_reps: 10,
+          target_weight: 16,
+          weight_unit: "kg",
+          animation_key: "two_hand_swing",
+          form_cues: ["Hinge cleanly at the hips."],
+          notes: null,
+        },
+        {
+          id: "ex-2",
+          position: 1,
+          name: "Farmer Carry",
+          target_sets: 1,
+          target_reps: 1,
+          target_weight: 20,
+          weight_unit: "kg",
+          animation_key: null,
+          form_cues: [],
+          notes: null,
+        },
+      ],
+      previous_session: null,
+    });
+
+    renderGuidedSession();
+
+    // Exercise 1 has animation_key -> inline SVG & cue render
+    expect(await screen.findByText("Two-Hand Swings")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /two-hand kettlebell swing form guide/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Hinge cleanly at the hips.")).toBeInTheDocument();
+
+    // Step to Exercise 2 (unmatched) -> animation gracefully omitted
+    await user.click(screen.getByRole("button", { name: /next exercise/i }));
+    expect(await screen.findByText("Farmer Carry")).toBeInTheDocument();
+    expect(screen.queryByTestId("kettlebell-animation-stage")).not.toBeInTheDocument();
+  });
+
+  it("executes a generated daily workout with inline SVG animations and logs duration_minutes", async () => {
+    const user = userEvent.setup();
+    mockCompleteDailyKettlebellWorkout.mockReset();
+    mockCompleteDailyKettlebellWorkout.mockResolvedValue({
+      ...createdResponse,
+      workout: {
+        ...createdResponse.workout,
+        routine_id: null,
+        routine_name: "Daily Kettlebell — Hinge & Power (20 min)",
+        source: "daily_generated",
+        duration_minutes: 20,
+      },
+    });
+
+    const dailyWorkout: GeneratedDailyWorkout = {
+      workout_key: "kb-daily-2026-12-27-20m",
+      local_date: "2026-12-27",
+      duration_minutes: 20,
+      estimated_duration_minutes: 20,
+      focus_slug: "hinge_power",
+      focus_title: "Hinge & Power",
+      name: "Daily Kettlebell — Hinge & Power (20 min)",
+      description: "Posterior-chain power.",
+      weight_unit: "kg",
+      exercises: [
+        {
+          position: 0,
+          name: "Two-Hand Kettlebell Swing",
+          animation_key: "two_hand_swing",
+          movement_pattern: "hinge",
+          target_sets: 2,
+          target_reps: 15,
+          target_weight: 16,
+          weight_unit: "kg",
+          estimated_minutes: 2.5,
+          form_cues: ["Hinge cleanly at the hips.", "Snap hips forward."],
+        },
+      ],
+    };
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <GuidedWorkoutSession
+          dailyWorkout={dailyWorkout}
+          habitId="habit-kb-1"
+          habitName="Kettlebell Practice"
+          asOfDate="2026-12-27"
+          onExit={vi.fn()}
+          onViewHistory={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText("Daily Kettlebell — Hinge & Power (20 min)"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: /two-hand kettlebell swing form guide/i }),
+    ).toBeInTheDocument();
+
+    const durationField = screen.getByLabelText(/workout duration \(minutes\)/i);
+    expect(durationField).toHaveValue(20);
+
+    await user.click(screen.getByRole("button", { name: /finish & save workout/i }));
+
+    await waitFor(() => {
+      expect(mockCompleteDailyKettlebellWorkout).toHaveBeenCalledWith(
+        {
+          habit_id: "habit-kb-1",
+          duration_minutes: 20,
+          workout_name: "Daily Kettlebell — Hinge & Power (20 min)",
+          workout_key: "kb-daily-2026-12-27-20m",
+          weight_unit: "kg",
+          local_date: "2026-12-27",
+          notes: null,
+          exercises: [
+            {
+              name: "Two-Hand Kettlebell Swing",
+              routine_exercise_id: null,
+              notes: null,
+              sets: [
+                { reps: 15, weight: 16, weight_unit: "kg" },
+                { reps: 15, weight: 16, weight_unit: "kg" },
+              ],
+            },
+          ],
+        },
+        { as_of_date: "2026-12-27" },
+      );
+    });
+
+    expect(await screen.findByText("Workout Complete")).toBeInTheDocument();
+    expect(screen.getByText(/20 min/)).toBeInTheDocument();
+    expect(screen.getByText("Iron Debut")).toBeInTheDocument();
   });
 });

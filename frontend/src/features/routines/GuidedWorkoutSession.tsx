@@ -5,6 +5,7 @@ import {
   BarChart3,
   Check,
   CheckCircle2,
+  Clock,
   Dumbbell,
   Flame,
   History,
@@ -15,13 +16,18 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type {
+  GeneratedDailyWorkout,
   PreviousExercisePerformance,
   RoutineDetail,
   RoutineSessionCreatedResponse,
   WeightUnit,
   WorkoutExerciseCreate,
 } from "../../api/client";
-import { useCompleteRoutineSessionMutation, useRoutineQuery } from "../../api/queries";
+import {
+  useCompleteDailyWorkoutSessionMutation,
+  useCompleteRoutineSessionMutation,
+  useRoutineQuery,
+} from "../../api/queries";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import {
@@ -37,6 +43,7 @@ import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
 import { cn } from "../../lib/utils";
 import { AchievementUnlockBanner } from "../achievements/AchievementUnlockBanner";
+import { KettlebellExerciseAnimation } from "./animations/KettlebellExerciseAnimation";
 
 interface PerformedSetDraft {
   key: string;
@@ -47,8 +54,10 @@ interface PerformedSetDraft {
 }
 
 interface PerformedExerciseDraft {
-  routineExerciseId: string;
+  routineExerciseId: string | null;
   name: string;
+  animationKey: string | null;
+  formCues: string[];
   notes: string | null;
   targetSets: number;
   targetReps: number;
@@ -58,7 +67,10 @@ interface PerformedExerciseDraft {
 }
 
 export interface GuidedWorkoutSessionProps {
-  routineId: string;
+  routineId?: string;
+  dailyWorkout?: GeneratedDailyWorkout;
+  habitId?: string;
+  habitName?: string;
   asOfDate: string;
   onExit: () => void;
   onViewHistory: () => void;
@@ -76,7 +88,30 @@ function buildInitialExercises(routine: RoutineDetail): PerformedExerciseDraft[]
   return routine.exercises.map((ex) => ({
     routineExerciseId: ex.id,
     name: ex.name,
+    animationKey: ex.animation_key ?? null,
+    formCues: ex.form_cues ?? [],
     notes: ex.notes,
+    targetSets: ex.target_sets,
+    targetReps: ex.target_reps,
+    targetWeight: ex.target_weight,
+    targetWeightUnit: ex.weight_unit,
+    sets: Array.from({ length: ex.target_sets }, () => ({
+      key: nextSetDraftKey(),
+      reps: String(ex.target_reps),
+      weight: String(ex.target_weight),
+      weightUnit: ex.weight_unit,
+      done: false,
+    })),
+  }));
+}
+
+function buildExercisesFromDailyWorkout(workout: GeneratedDailyWorkout): PerformedExerciseDraft[] {
+  return workout.exercises.map((ex) => ({
+    routineExerciseId: null,
+    name: ex.name,
+    animationKey: ex.animation_key,
+    formCues: ex.form_cues,
+    notes: null,
     targetSets: ex.target_sets,
     targetReps: ex.target_reps,
     targetWeight: ex.target_weight,
@@ -114,18 +149,25 @@ function findPreviousExercise(
 
 export function GuidedWorkoutSession({
   routineId,
+  dailyWorkout,
+  habitId,
+  habitName,
   asOfDate,
   onExit,
   onViewHistory,
   onNavigateToAchievements,
 }: GuidedWorkoutSessionProps) {
+  const isDailyMode = Boolean(dailyWorkout);
   const notesId = useId();
-  const routineQuery = useRoutineQuery(routineId);
+  const durationId = useId();
+  const routineQuery = useRoutineQuery(isDailyMode ? null : routineId);
   const completeMutation = useCompleteRoutineSessionMutation(asOfDate);
+  const completeDailyMutation = useCompleteDailyWorkoutSessionMutation(asOfDate);
 
-  const [initializedRoutineId, setInitializedRoutineId] = useState<string | null>(null);
+  const [initializedSourceKey, setInitializedSourceKey] = useState<string | null>(null);
   const [exercises, setExercises] = useState<PerformedExerciseDraft[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
+  const [durationMinutesInput, setDurationMinutesInput] = useState("");
   const [workoutNotes, setWorkoutNotes] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const [completedResult, setCompletedResult] = useState<RoutineSessionCreatedResponse | null>(
@@ -133,18 +175,45 @@ export function GuidedWorkoutSession({
   );
 
   useEffect(() => {
+    if (dailyWorkout) {
+      const sourceKey = `daily:${dailyWorkout.workout_key}:${dailyWorkout.weight_unit}`;
+      if (initializedSourceKey === sourceKey) {
+        return;
+      }
+      setExercises(buildExercisesFromDailyWorkout(dailyWorkout));
+      setInitializedSourceKey(sourceKey);
+      setStepIndex(0);
+      setDurationMinutesInput(String(dailyWorkout.duration_minutes));
+      setWorkoutNotes("");
+      setValidationError(null);
+      setCompletedResult(null);
+      completeDailyMutation.reset();
+      return;
+    }
+
     const routine = routineQuery.data;
-    if (!routine || initializedRoutineId === routine.id) {
+    if (!routine) {
+      return;
+    }
+    const sourceKey = `routine:${routine.id}`;
+    if (initializedSourceKey === sourceKey) {
       return;
     }
     setExercises(buildInitialExercises(routine));
-    setInitializedRoutineId(routine.id);
+    setInitializedSourceKey(sourceKey);
     setStepIndex(0);
+    setDurationMinutesInput("");
     setWorkoutNotes("");
     setValidationError(null);
     setCompletedResult(null);
     completeMutation.reset();
-  }, [routineQuery.data, initializedRoutineId, completeMutation.reset]);
+  }, [
+    dailyWorkout,
+    routineQuery.data,
+    initializedSourceKey,
+    completeMutation.reset,
+    completeDailyMutation.reset,
+  ]);
 
   function updateSet(exerciseIndex: number, setIndex: number, patch: Partial<PerformedSetDraft>) {
     setExercises((prev) =>
@@ -242,18 +311,46 @@ export function GuidedWorkoutSession({
       });
     }
 
+    let parsedDuration: number | null = null;
+    if (durationMinutesInput.trim() !== "") {
+      const candidate = Number(durationMinutesInput);
+      if (!Number.isInteger(candidate) || candidate < 1 || candidate > 240) {
+        setValidationError("Workout duration must be a whole number between 1 and 240 minutes.");
+        return;
+      }
+      parsedDuration = candidate;
+    } else if (isDailyMode) {
+      setValidationError("Workout duration must be a whole number between 1 and 240 minutes.");
+      return;
+    }
+
     try {
-      const response = await completeMutation.mutateAsync({
-        routineId,
-        body: {
+      if (dailyWorkout && habitId) {
+        const response = await completeDailyMutation.mutateAsync({
+          habit_id: habitId,
+          duration_minutes: parsedDuration ?? dailyWorkout.duration_minutes,
+          workout_name: dailyWorkout.name,
+          workout_key: dailyWorkout.workout_key,
+          weight_unit: dailyWorkout.weight_unit,
           local_date: asOfDate,
           notes: workoutNotes.trim() || null,
           exercises: payloadExercises,
-        },
-      });
-      setCompletedResult(response);
+        });
+        setCompletedResult(response);
+      } else if (routineId) {
+        const response = await completeMutation.mutateAsync({
+          routineId,
+          body: {
+            local_date: asOfDate,
+            ...(parsedDuration !== null ? { duration_minutes: parsedDuration } : {}),
+            notes: workoutNotes.trim() || null,
+            exercises: payloadExercises,
+          },
+        });
+        setCompletedResult(response);
+      }
     } catch {
-      // Mutation error surfaces via completeMutation.error
+      // Mutation error surfaces via mutation state
     }
   }
 
@@ -270,6 +367,9 @@ export function GuidedWorkoutSession({
           </div>
           <CardDescription>
             {completedResult.workout.routine_name} · {completedResult.workout.local_date}
+            {completedResult.workout.duration_minutes
+              ? ` · ${completedResult.workout.duration_minutes} min`
+              : ""}
           </CardDescription>
         </CardHeader>
 
@@ -338,7 +438,7 @@ export function GuidedWorkoutSession({
     );
   }
 
-  if (routineQuery.isPending) {
+  if (!isDailyMode && routineQuery.isPending) {
     return (
       <div
         role="status"
@@ -350,7 +450,7 @@ export function GuidedWorkoutSession({
     );
   }
 
-  if (routineQuery.isError) {
+  if (!isDailyMode && routineQuery.isError) {
     return (
       <div
         role="alert"
@@ -387,10 +487,10 @@ export function GuidedWorkoutSession({
     );
   }
 
-  const routine = routineQuery.data;
+  const routine = isDailyMode ? null : (routineQuery.data ?? null);
   const currentExercise = exercises[stepIndex];
 
-  if (!routine || !currentExercise) {
+  if ((!isDailyMode && !routine) || !currentExercise) {
     return (
       <Card>
         <CardHeader>
@@ -411,13 +511,18 @@ export function GuidedWorkoutSession({
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === totalExercises - 1;
   const doneCount = currentExercise.sets.filter((s) => s.done).length;
-  const previousExercise = findPreviousExercise(routine, currentExercise);
+  const previousExercise = routine ? findPreviousExercise(routine, currentExercise) : null;
+  const activeMutation = isDailyMode ? completeDailyMutation : completeMutation;
+  const workoutTitle = dailyWorkout ? dailyWorkout.name : (routine?.name ?? "Guided Workout");
+  const workoutSubtitle = dailyWorkout
+    ? `${habitName ?? "Kettlebell"} · ${dailyWorkout.focus_title}`
+    : (routine?.habit_name ?? "");
 
   const errorMessage =
     validationError ??
-    (completeMutation.isError
-      ? completeMutation.error instanceof Error
-        ? completeMutation.error.message
+    (activeMutation.isError
+      ? activeMutation.error instanceof Error
+        ? activeMutation.error.message
         : "Unable to save workout."
       : null);
 
@@ -429,9 +534,9 @@ export function GuidedWorkoutSession({
             <div className="flex flex-col gap-0.5">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Dumbbell className="h-5 w-5 text-primary" aria-hidden="true" />
-                <span>{routine.name}</span>
+                <span>{workoutTitle}</span>
               </CardTitle>
-              <CardDescription>{routine.habit_name}</CardDescription>
+              <CardDescription>{workoutSubtitle}</CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={onExit}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -440,9 +545,17 @@ export function GuidedWorkoutSession({
           </div>
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <Badge variant="secondary">
-              Exercise {stepIndex + 1} of {totalExercises}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary">
+                Exercise {stepIndex + 1} of {totalExercises}
+              </Badge>
+              {dailyWorkout ? (
+                <Badge variant="secondary">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{dailyWorkout.duration_minutes} min daily</span>
+                </Badge>
+              ) : null}
+            </div>
             <Badge variant={doneCount === currentExercise.sets.length ? "success" : "secondary"}>
               {doneCount} / {currentExercise.sets.length} sets done
             </Badge>
@@ -481,37 +594,45 @@ export function GuidedWorkoutSession({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
-          <section
-            aria-label="Previous Session"
-            className="rounded-xl border border-border bg-muted/40 p-3.5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <History className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Previous Session</span>
-              </span>
-              {routine.previous_session && previousExercise ? (
-                <span className="text-xs text-muted-foreground">
-                  {routine.previous_session.local_date} · {previousExercise.total_reps} reps
-                </span>
-              ) : null}
-            </div>
+          <KettlebellExerciseAnimation
+            animationKey={currentExercise.animationKey}
+            exerciseName={currentExercise.name}
+            formCues={currentExercise.formCues}
+          />
 
-            {previousExercise && previousExercise.sets.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {previousExercise.sets.map((prevSet) => (
-                  <Badge key={prevSet.set_number} variant="secondary">
-                    Set {prevSet.set_number}: {prevSet.reps} × {prevSet.weight}{" "}
-                    {prevSet.weight_unit}
-                  </Badge>
-                ))}
+          {routine ? (
+            <section
+              aria-label="Previous Session"
+              className="rounded-xl border border-border bg-muted/40 p-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <History className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Previous Session</span>
+                </span>
+                {routine.previous_session && previousExercise ? (
+                  <span className="text-xs text-muted-foreground">
+                    {routine.previous_session.local_date} · {previousExercise.total_reps} reps
+                  </span>
+                ) : null}
               </div>
-            ) : (
-              <p className="mt-1.5 text-xs text-muted-foreground">
-                First session for this exercise — log your baseline sets below.
-              </p>
-            )}
-          </section>
+
+              {previousExercise && previousExercise.sets.length > 0 ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {previousExercise.sets.map((prevSet) => (
+                    <Badge key={prevSet.set_number} variant="secondary">
+                      Set {prevSet.set_number}: {prevSet.reps} × {prevSet.weight}{" "}
+                      {prevSet.weight_unit}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  First session for this exercise — log your baseline sets below.
+                </p>
+              )}
+            </section>
+          ) : null}
 
           <div className="flex flex-col gap-3">
             {currentExercise.sets.map((setDraft, setIdx) => (
@@ -610,15 +731,34 @@ export function GuidedWorkoutSession({
           </div>
 
           {isLastStep ? (
-            <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-              <Label htmlFor={notesId}>Workout Notes (optional)</Label>
-              <Textarea
-                id={notesId}
-                placeholder="How did grip, breathing, or bell weight feel today?"
-                value={workoutNotes}
-                onChange={(event) => setWorkoutNotes(event.target.value)}
-                maxLength={2000}
-              />
+            <div className="flex flex-col gap-3 border-t border-border pt-3">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={durationId}>
+                  {isDailyMode
+                    ? "Workout Duration (minutes)"
+                    : "Workout Duration (minutes, optional)"}
+                </Label>
+                <Input
+                  id={durationId}
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max="240"
+                  placeholder="e.g. 20"
+                  value={durationMinutesInput}
+                  onChange={(event) => setDurationMinutesInput(event.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={notesId}>Workout Notes (optional)</Label>
+                <Textarea
+                  id={notesId}
+                  placeholder="How did grip, breathing, or bell weight feel today?"
+                  value={workoutNotes}
+                  onChange={(event) => setWorkoutNotes(event.target.value)}
+                  maxLength={2000}
+                />
+              </div>
             </div>
           ) : null}
         </CardContent>
@@ -627,7 +767,7 @@ export function GuidedWorkoutSession({
           <Button
             variant="outline"
             onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
-            disabled={isFirstStep || completeMutation.isPending}
+            disabled={isFirstStep || activeMutation.isPending}
             className="w-full"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -639,11 +779,11 @@ export function GuidedWorkoutSession({
               onClick={() => {
                 void handleFinishWorkout();
               }}
-              disabled={completeMutation.isPending}
+              disabled={activeMutation.isPending}
               className="w-full"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{completeMutation.isPending ? "Saving…" : "Finish & Save Workout"}</span>
+              <span>{activeMutation.isPending ? "Saving…" : "Finish & Save Workout"}</span>
             </Button>
           ) : (
             <Button
