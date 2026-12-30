@@ -1,10 +1,11 @@
 # Project Roadmap
 
-> Derived from [VISION.md](./vision0.1/VISION.md), [mission.md](./mission.md), and [tech-stack.md](./tech-stack.md). Organized strictly into high-level phases (without nested task groups), aligned with our no-direct-commits-to-`main` branch workflow (local-first now, GitHub PRs and branch protection once a remote is connected).
+> Derived from [VISION.md](./vision0.1/VISION.md), [v01feedback.md](./vision0.2/v01feedback.md), [mission.md](./mission.md), and [tech-stack.md](./tech-stack.md). Organized strictly into high-level phases (without nested task groups), aligned with our no-direct-commits-to-`main` branch workflow (local-first now, GitHub PRs and branch protection once a remote is connected).
 
-## Release Target
+## Release Targets
 
-- **First Release Version**: **`v0.1.0`** — First complete functional MVP delivering all three core pillars (Kettlebell Routines, Reading Tracker & Extensible Habit Core, and Achievement Engine) and meeting every v1 launch success criterion in [mission.md](./mission.md).
+- **`v0.1.0` (Baseline MVP — Phases 0–4)**: First complete functional MVP delivering all three core pillars (Kettlebell Routines, Reading Tracker & Extensible Habit Core, and Achievement Engine) and meeting every `v0.1.0` launch success criterion in [mission.md](./mission.md).
+- **`v0.2.0` (Active Target — Phases 5–6)**: Guided Kettlebell Workouts & Crimson & Graphite UI Redesign—adding deterministic duration-based pre-made daily Kettlebell routine generation with self-hosted SVG + CSS guided exercise form animations, and rebuilding the web UI across all views into an action-first Steam-inspired **Crimson & Graphite** desktop-client workspace while preserving responsive `< 768px` mobile usability.
 
 ## Standard Exit Criteria (Required for Every Phase)
 
@@ -58,7 +59,23 @@ Every phase must satisfy all of the following before moving on:
 
 ---
 
-## Post-`v0.1.0`: Future Horizons (Out of `v0.1.0` Scope)
+## Phase 5: Duration-Based Daily Kettlebell Generator & Guided Exercise Animations
 
-- **Goal**: Expand hosting, remote collaboration, personal security, domains, and clients after `v0.1.0` is complete.
+- **Goal**: Enhance Pillar 1 with deterministic, backend-driven pre-made daily Kettlebell workouts generated from user-input duration (minutes) and self-hosted guided exercise form animations during execution.
+- **Scope**: Implement a deterministic, rule-based daily Kettlebell `Routine` generator in FastAPI that takes a user-supplied duration in minutes and returns a structured workout referencing curated exercises with canonical `animation_key` metadata via OpenAPI (zero AI/LLM or external API dependency), seamlessly integrated with immutable `Session/Log` recording and `kg`/`lb` progression. Author self-hosted **SVG + CSS keyframe** guided exercise form animations bundled in the frontend with `prefers-reduced-motion` static-keyframe fallback, rendered inline during guided execution for generated daily workouts and matching exercises in custom routines on desktop and mobile viewports—backed by `pytest`, `Vitest`/RTL, and `Playwright` tests.
+- **Exit Criteria**: Standard Exit Criteria met; `v0.2.0` Release Criteria #1 (Duration-Based Daily Kettlebell Generation) and #2 (Guided Exercise Form Animations with reduced-motion fallback) in [mission.md](./mission.md) verified on mobile and desktop browsers.
+
+---
+
+## Phase 6: Crimson & Graphite Workspace Redesign & `v0.2.0` Release Readiness
+
+- **Goal**: Rebuild the web application across all views into the action-first Steam-inspired **Crimson & Graphite** desktop-client workspace, unify Phase 5's Kettlebell generator and SVG exercise animations onto the design token system, and validate all `v0.2.0` release criteria.
+- **Scope**: Establish the semantic CSS/Tailwind **Crimson & Graphite** token layer (90/10 neutral dark graphite and tactical crimson, `1px` hairline borders, `2px–4px` geometry, `font-mono tabular-nums`, `150ms` transitions, no hardcoded colors/gradients/blurs/glows) and **Lucide (`lucide-react`)** monochrome `16px` iconography. Deliver the `48px` single-row top chrome, `240px–260px` left `Active Habits` library rail, action & metrics strip, 2-column `Today` workspace (inline `Today's Habits` check-ins and `Recent Activity` alongside `Workout`, `Reading`, and 6-column `Achievements` icon showcase), `32px` bottom status bar, and supporting backend `Today` summary/daily-target OpenAPI contracts. Apply the Crimson & Graphite design system and strict copy/visual hygiene (zero backend jargon, zero RPG terms, zero emojis, calm empty states) cohesively across `Today`, `Routines` (including Phase 5's duration generator and guided SVG animations), `Reading`, `Habits`, `History`, and `Achievements`—with complete `Populated`, `Loading` (`aria-busy`), `Empty`, and `Filtered Empty` states, keyboard accessibility (`#DF4B5B` focus rings), responsive `< 768px` collapse, full CI and Docker production build verification, and tagging **`v0.2.0`**.
+- **Exit Criteria**: Standard Exit Criteria met; all four `v0.2.0` release criteria in [mission.md](./mission.md) verified end-to-end across desktop and mobile browsers without regressing any `v0.1.0` launch criterion.
+
+---
+
+## Post-`v0.2.0`: Future Horizons (Out of `v0.2.0` Scope)
+
+- **Goal**: Expand hosting, remote collaboration, personal security, domains, and clients after `v0.2.0` is complete.
 - **Scope**: Connect a GitHub remote and activate `main` branch protection with automated **GitHub Actions** PR checks; provision cloud/container hosting (Fly.io, Railway, or Render) with continuous deployment; add personal single-user authentication; introduce additional habit domains (e.g., meditation, language learning, hydration, sleep); add optional external book metadata/barcode lookups; and build a dedicated native or cross-platform mobile client consuming the decoupled FastAPI API.
